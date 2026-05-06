@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useGame } from "@/hooks/use-game";
 import { 
   useGetCasoAleatorio, 
@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, Award, BookOpen, AlertOctagon, Scale } from "lucide-react";
+import { CheckCircle2, XCircle, ArrowRight, Award, BookOpen, AlertOctagon, Scale } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { RespuestaFeedback } from "@workspace/api-client-react";
+import type { RespuestaFeedback, Caso } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function Game() {
@@ -21,23 +21,32 @@ export default function Game() {
   const [feedback, setFeedback] = useState<RespuestaFeedback | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  // Caso "congelado" que se muestra en pantalla — solo cambia al pasar al siguiente
+  const [displayedCaso, setDisplayedCaso] = useState<Caso | null>(null);
 
   const excludeIdsStr = answeredIds.join(",");
-  const { data: caso, isLoading, refetch, isRefetching } = useGetCasoAleatorio(
+  const { data: caso, isLoading, isRefetching } = useGetCasoAleatorio(
     { excludeIds: excludeIdsStr },
     { query: { enabled: true, refetchOnWindowFocus: false } }
   );
+
+  // Solo actualizamos el caso mostrado cuando NO hay feedback activo
+  useEffect(() => {
+    if (caso && !feedback) {
+      setDisplayedCaso(caso);
+    }
+  }, [caso, feedback]);
 
   const { data: stats } = useGetCasosStats();
   const submitMutation = useSubmitRespuesta();
 
   const handleAnswer = useCallback((respuesta: "legal" | "ilegal" | "depende") => {
-    if (!caso || isSubmitting || feedback) return;
+    if (!displayedCaso || isSubmitting || feedback) return;
     
     setIsSubmitting(true);
     setSelectedAnswer(respuesta);
 
-    submitMutation.mutate({ data: { casoId: caso.id, respuesta } }, {
+    submitMutation.mutate({ data: { casoId: displayedCaso.id, respuesta } }, {
       onSuccess: (data) => {
         setFeedback(data);
         if (data.correcto) {
@@ -51,7 +60,7 @@ export default function Game() {
             });
           });
         }
-        markAnswered(caso.id);
+        markAnswered(displayedCaso.id);
         queryClient.invalidateQueries({ queryKey: getGetCasosStatsQueryKey() });
         setIsSubmitting(false);
       },
@@ -60,12 +69,12 @@ export default function Game() {
         setSelectedAnswer(null);
       }
     });
-  }, [caso, isSubmitting, feedback, submitMutation, addScore, markAnswered, queryClient]);
+  }, [displayedCaso, isSubmitting, feedback, submitMutation, addScore, markAnswered, queryClient]);
 
   const handleNext = () => {
     setFeedback(null);
     setSelectedAnswer(null);
-    refetch();
+    // Al limpiar el feedback, el useEffect detectará el caso ya cargado y lo mostrará
   };
 
   const totalCases = stats?.total || 0;
@@ -113,7 +122,7 @@ export default function Game() {
 
       {/* Main Game Area */}
       <div className="flex-1 flex flex-col">
-        {isLoading || isRefetching || !caso ? (
+        {isLoading || (!displayedCaso && isRefetching) || !displayedCaso ? (
           <Card className="flex-1 p-6 md:p-10 space-y-6">
             <Skeleton className="w-24 h-6 rounded-full" />
             <Skeleton className="w-3/4 h-10" />
@@ -136,17 +145,17 @@ export default function Game() {
               feedback ? "border-muted ring-2 ring-muted ring-offset-2" : "border-border shadow-md"
             )}>
               <div className="space-y-6">
-                {caso.categoria && (
+                {displayedCaso.categoria && (
                   <Badge variant="secondary" className="font-bold tracking-widest text-xs uppercase px-3 py-1">
-                    {caso.categoria}
+                    {displayedCaso.categoria}
                   </Badge>
                 )}
                 <div className="space-y-4">
                   <h2 className="text-2xl md:text-3xl font-display font-bold leading-tight">
-                    {caso.titulo}
+                    {displayedCaso.titulo}
                   </h2>
                   <p className="text-lg text-muted-foreground leading-relaxed">
-                    {caso.descripcion}
+                    {displayedCaso.descripcion}
                   </p>
                 </div>
               </div>
