@@ -1,0 +1,124 @@
+
+
+NOMBRE DEL PROYECTO:
+⚖️ ¿Es legal o no? – Perú interactivo | Aprende leyes jugando
+
+OBJETIVO PRINCIPAL:
+Desarrollar una aplicación web educativa e interactiva tipo juego, que permita a los usuarios (jóvenes, adultos, estudiantes) aprender sobre ética y legalidad en el contexto peruano mediante casos prácticos de la vida cotidiana. El usuario deberá decidir si cada situación es legal, ilegal o depende, recibiendo retroalimentación inmediata con fundamentos basados en normas del Congreso de la República del Perú, explicaciones claras y consecuencias reales. La experiencia debe ser dinámica, visualmente atractiva y funcionar perfectamente en dispositivos móviles (Android) y computadoras (PC) como una web app responsive.
+
+1. PÚBLICO OBJETIVO Y EXPERIÓN DE USUARIO
+   - Usuarios: Ciudadanos peruanos de todas las edades, estudiantes, docentes, y público general interesado en aprender sobre leyes de forma práctica.
+   - Principios de diseño:
+     * Interfaz moderna, colorida y dinámica (colores institucionales: rojo y blanco, con acentos dorados o azules).
+     * Experiencia tipo juego: tarjetas de casos, botones grandes y claros (Legal, Ilegal, Depende), feedback inmediato con animaciones.
+     * Responsive: adaptación fluida a móvil (Android, iOS) y escritorio (PC).
+     * Accesibilidad: lenguaje sencillo, tipografía legible, contraste adecuado.
+
+2. FUNCIONALIDADES PRINCIPALES
+
+   A) SISTEMA DE CASOS (Juego principal)
+      - El usuario recibe un caso aleatorio o secuencial (desde una base de datos).
+      - Cada caso contiene:
+        * Título del caso (ej: "Grabar a alguien sin permiso").
+        * Descripción del caso en lenguaje cotidiano.
+        * Categoría opcional (laboral, académico, convivencia, etc.).
+      - El usuario elige entre tres opciones:
+        ✅ Legal
+        ❌ Ilegal
+        ⚖️ Depende
+      - Al seleccionar una opción:
+        * Animación de acierto/error (color verde/rojo).
+        * Feedback explicativo:
+          - Explicación sencilla.
+          - Qué dice la ley (con referencia a norma del Congreso).
+          - Consecuencia real en la vida cotidiana.
+        * El usuario gana puntos si acierta (opcional).
+      - Botón "Siguiente caso" para continuar.
+
+   B) BUSCADOR DE DUDAS (Opcional pero recomendado)
+      - Campo de texto donde el usuario puede escribir su propia duda o situación.
+      - El sistema busca coincidencias con casos existentes o responde con un mensaje personalizado (por ahora, búsqueda local o por palabras clave).
+      - Ejemplo: "¿Es legal copiar en un examen universitario?"
+
+   C) PUNTUACIÓN Y PROGRESO
+      - Contador de puntos o aciertos durante la sesión.
+      - Barra de progreso o número de casos respondidos.
+      - Mensaje de felicitaciones al alcanzar ciertos logros (ej: "¡Ya dominas 5 casos!").
+
+   D) ADMINISTRACIÓN DE CASOS (Para desarrollo inicial)
+      - Base de datos precargada con al menos 10 casos reales basados en normas peruanas.
+      - Cada caso incluye: título, descripción, respuesta correcta (legal/ilegal/depende), explicación, base legal, consecuencia.
+      - Ejemplos de casos:
+        * "Grabar una conversación sin avisar" (Ilegal / Depende según contexto).
+        * "Copiar en un examen universitario" (Ilegal según reglamento).
+        * "Manejar sin licencia" (Ilegal).
+        * "Fumar en un lugar público cerrado" (Ilegal desde Ley Antitabaco).
+        * "Grabar a un policía en su trabajo" (Legal si es en espacio público).
+
+3. DISEÑO Y ESTILOS
+
+   - Paleta de colores:
+     * Primario: Rojo Perú (#D42F2F) o #C8102E.
+     * Secundario: Blanco (#FFFFFF) y gris claro (#F5F5F5).
+     * Acentos: Dorado (#FFD700) o azul marino (#1E3A8A) para botones y detalles.
+   - Tipografía:
+     * Títulos: 'Poppins' o 'Montserrat' (negrita, moderna).
+     * Cuerpo y casos: 'Inter' o 'Roboto' (legible).
+   - Efectos visuales:
+     * Tarjetas de casos con sombra suave y borde redondeado.
+     * Botones grandes con efecto hover y click.
+     * Animaciones de entrada (fade-in, slide-up) para cada caso.
+     * Feedback con iconos (✅ ❌ ⚖️) y cambios de color de fondo.
+
+4. ARQUITECTURA TÉCNICA (Obligatoria según requerimiento)
+
+   - Frontend: Angular (última versión LTS)
+     * Componentes: CasoComponent, FeedbackComponent, PuntuacionComponent, BuscadorComponent.
+     * Servicios: CasoService (comunicación con API).
+     * Estilos: CSS puro o Angular Material + Tailwind.
+   - Backend: ASP.NET Core 6/7/8 con C#
+     * Arquitectura por capas: Clean Architecture o Capas (Controllers, Services, Repository, Entities).
+     * API RESTful con endpoints:
+       - GET /api/casos (obtener todos o uno aleatorio)
+       - GET /api/casos/{id}
+       - POST /api/respuestas (validar respuesta y devolver feedback)
+       - GET /api/casos/buscar?texto=...
+   - Base de datos: Microsoft SQL Server
+     * Tablas: Casos (Id, Titulo, Descripcion, RespuestaCorrecta, Explicacion, BaseLegal, Consecuencia, Categoria), HistorialRespuestas (opcional para MVP).
+   - Despliegue: Puede ser local o en la nube (Azure, AWS, o Replit con adaptaciones).
+
+5. FLUJO DE USUARIO IDEAL
+   1. El usuario ingresa a la web app desde su celular o PC.
+   2. Ve un título llamativo: "¿Es legal o no? – Perú interactivo".
+   3. Aparece el primer caso con tres botones grandes.
+   4. Lee el caso, elige una opción.
+   5. Recibe feedback inmediato con explicación y base legal.
+   6. Gana puntos si acierta (opcional).
+   7. Da clic en "Siguiente caso" y repite.
+   8. Si tiene una duda personal, usa el buscador para escribirla.
+
+6. REQUISITOS NO FUNCIONALES
+   - Rendimiento: La API debe responder en menos de 1 segundo.
+   - Escalabilidad: Fácil agregar nuevos casos desde la base de datos.
+   - Seguridad: Validación de entrada en API (evitar inyecciones).
+   - Compatibilidad: Chrome, Firefox, Safari, navegador de Android y iOS.
+
+7. ENTREGABLES MÍNIMOS (MVP)
+   - [ ] Frontend en Angular funcionando.
+   - [ ] Backend en .NET Core con al menos un endpoint funcional.
+   - [ ] Base de datos SQL Server con 10 casos precargados.
+   - [ ] Interfaz responsive (móvil y PC).
+   - [ ] Feedback inmediato con explicación y base legal.
+   - [ ] Buscador básico de dudas.
+   - [ ] Contador de puntos o aciertos.
+
+8. EXTRAS REMASTERIZADOS (Opcionales pero recomendados)
+   - Modo oscuro/claro.
+   - Efecto de confeti al acertar varios casos seguidos.
+   - Integración con íconos de la ley (balanza, libro, constitución).
+   - Mensaje final al completar todos los casos.
+   - Opción de compartir resultado en WhatsApp.
+
+9. COPYRIGHT
+   - Mostrar al final de la página: "© 2025 – ¿Es legal o no? Perú interactivo | Basado en normas del Congreso de la República del Perú | Desarrollado por TeamBross"
+

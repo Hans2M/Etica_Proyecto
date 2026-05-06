@@ -3,13 +3,18 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for ¿Es legal o no? – Perú interactivo
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: casos
+    description: Casos legales
+  - name: stats
+    description: Estadísticas del juego
+
 paths:
   /healthz:
     get:
@@ -24,6 +29,148 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /casos:
+    get:
+      operationId: listCasos
+      tags: [casos]
+      summary: List all casos
+      description: Returns all legal cases, optionally filtered by category
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: buscar
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of casos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Caso"
+
+  /casos/aleatorio:
+    get:
+      operationId: getCasoAleatorio
+      tags: [casos]
+      summary: Get a random caso
+      description: Returns a random legal case
+      parameters:
+        - name: excludeIds
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Comma-separated list of case IDs to exclude
+      responses:
+        "200":
+          description: A random caso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Caso"
+        "404":
+          description: No cases available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /casos/categorias:
+    get:
+      operationId: getCategorias
+      tags: [casos]
+      summary: Get all unique categories
+      description: Returns all unique categories from the database
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /casos/stats:
+    get:
+      operationId: getCasosStats
+      tags: [stats]
+      summary: Get aggregate stats for cases
+      description: Returns counts by category and correct answer distribution
+      responses:
+        "200":
+          description: Stats object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CasosStats"
+
+  /casos/{id}:
+    get:
+      operationId: getCaso
+      tags: [casos]
+      summary: Get a specific caso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: A caso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Caso"
+        "404":
+          description: Caso not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /respuestas:
+    post:
+      operationId: submitRespuesta
+      tags: [casos]
+      summary: Submit an answer for a caso
+      description: Validates the user's answer and returns feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRespuestaBody"
+      responses:
+        "200":
+          description: Feedback for the answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaFeedback"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Caso not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +181,119 @@ components:
       required:
         - status
 
+    Caso:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        categoria:
+          type: ["string", "null"]
+        respuestaCorrecta:
+          type: string
+          enum: [legal, ilegal, depende]
+        explicacion:
+          type: string
+        baseLegal:
+          type: string
+        consecuencia:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - titulo
+        - descripcion
+        - respuestaCorrecta
+        - explicacion
+        - baseLegal
+        - consecuencia
+        - createdAt
+
+    SubmitRespuestaBody:
+      type: object
+      properties:
+        casoId:
+          type: integer
+        respuesta:
+          type: string
+          enum: [legal, ilegal, depende]
+      required:
+        - casoId
+        - respuesta
+
+    RespuestaFeedback:
+      type: object
+      properties:
+        correcto:
+          type: boolean
+        respuestaCorrecta:
+          type: string
+          enum: [legal, ilegal, depende]
+        explicacion:
+          type: string
+        baseLegal:
+          type: string
+        consecuencia:
+          type: string
+        puntos:
+          type: integer
+      required:
+        - correcto
+        - respuestaCorrecta
+        - explicacion
+        - baseLegal
+        - consecuencia
+        - puntos
+
+    CasosStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        porCategoria:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoriaCount"
+        porRespuesta:
+          type: array
+          items:
+            $ref: "#/components/schemas/RespuestaCount"
+      required:
+        - total
+        - porCategoria
+        - porRespuesta
+
+    CategoriaCount:
+      type: object
+      properties:
+        categoria:
+          type: string
+        cantidad:
+          type: integer
+      required:
+        - categoria
+        - cantidad
+
+    RespuestaCount:
+      type: object
+      properties:
+        respuesta:
+          type: string
+        cantidad:
+          type: integer
+      required:
+        - respuesta
+        - cantidad
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

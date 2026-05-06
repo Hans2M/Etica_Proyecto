@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "¿Es legal o no? – Perú interactivo"
+version = "1.0.0"
+id = "artifacts/es-legal"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21480
+
+[services.development]
+run = "pnpm --filter @workspace/es-legal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/es-legal", "run", "build" ]
+publicDir = "artifacts/es-legal/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21480"
+BASE_PATH = "/"
