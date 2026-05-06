@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, Award, BookOpen, AlertOctagon } from "lucide-react";
+import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, Award, BookOpen, AlertOctagon, Scale } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RespuestaFeedback } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
