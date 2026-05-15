@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetVotos, useSubmitVoto, getGetVotosQueryKey,
   useListComentarios, useCreateComentario, getListComentariosQueryKey,
+  getGetCasosPolemicosQueryKey,
 } from "@workspace/api-client-react";
 import type { VotosCounts, Comentario } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -11,14 +12,36 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ThumbsUp, ThumbsDown, Send, MessageCircle } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Send, MessageCircle, CheckCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+
+const STORAGE_KEY = "eslegal_votos";
+
+function getVotedCasos(): Record<number, "acuerdo" | "desacuerdo"> {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveVoto(casoId: number, tipo: "acuerdo" | "desacuerdo") {
+  const current = getVotedCasos();
+  current[casoId] = tipo;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+}
 
 export function CasoForo({ casoId }: { casoId: number }) {
   const queryClient = useQueryClient();
   const [autor, setAutor] = useState("");
   const [contenido, setContenido] = useState("");
+  const [miVoto, setMiVoto] = useState<"acuerdo" | "desacuerdo" | null>(null);
+
+  useEffect(() => {
+    const voted = getVotedCasos();
+    setMiVoto(voted[casoId] ?? null);
+  }, [casoId]);
 
   const { data: votos, isLoading: isLoadingVotos } = useGetVotos(casoId, { query: { enabled: !!casoId } });
   const { data: comentarios, isLoading: isLoadingComentarios } = useListComentarios(casoId, { query: { enabled: !!casoId } });
@@ -27,23 +50,31 @@ export function CasoForo({ casoId }: { casoId: number }) {
   const createComentario = useCreateComentario();
 
   const handleVoto = (tipo: "acuerdo" | "desacuerdo") => {
-    // Actualización optimista inmediata antes de recibir respuesta del servidor
+    if (miVoto !== null || submitVoto.isPending) return;
+
     const prevVotos = queryClient.getQueryData<VotosCounts>(getGetVotosQueryKey(casoId));
+
     queryClient.setQueryData<VotosCounts>(getGetVotosQueryKey(casoId), (old) => {
       if (!old) return old;
       return { ...old, [tipo]: old[tipo] + 1, total: old.total + 1 };
     });
 
+    setMiVoto(tipo);
+    saveVoto(casoId, tipo);
+
     submitVoto.mutate(
       { id: casoId, data: { tipo } },
       {
         onSuccess: (data) => {
-          // Usar los datos reales del servidor
           queryClient.setQueryData<VotosCounts>(getGetVotosQueryKey(casoId), data);
+          queryClient.invalidateQueries({ queryKey: getGetCasosPolemicosQueryKey() });
         },
         onError: () => {
-          // Revertir si falla
           queryClient.setQueryData<VotosCounts>(getGetVotosQueryKey(casoId), prevVotos);
+          setMiVoto(null);
+          const current = getVotedCasos();
+          delete current[casoId];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
         },
       }
     );
@@ -59,11 +90,11 @@ export function CasoForo({ casoId }: { casoId: number }) {
         onSuccess: (nuevoComentario) => {
           setAutor("");
           setContenido("");
-          // Insertar el comentario al inicio de la lista de forma inmediata
           queryClient.setQueryData<Comentario[]>(
             getListComentariosQueryKey(casoId),
             (old) => (old ? [nuevoComentario, ...old] : [nuevoComentario])
           );
+          queryClient.invalidateQueries({ queryKey: getGetCasosPolemicosQueryKey() });
         },
       }
     );
@@ -76,46 +107,71 @@ export function CasoForo({ casoId }: { casoId: number }) {
           <TabsTrigger value="votar">Votos</TabsTrigger>
           <TabsTrigger value="comentarios">Comentarios</TabsTrigger>
         </TabsList>
-        
-        <TabsContent value="votar" className="space-y-6">
-          <h3 className="font-display font-bold text-xl">¿Qué opina la comunidad?</h3>
+
+        <TabsContent value="votar" className="space-y-5">
+          <h3 className="font-display font-bold text-lg">¿Qué opina la comunidad?</h3>
+
           {isLoadingVotos || !votos ? (
-            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-28 w-full" />
           ) : (
-            <div className="space-y-6">
-              <div className="flex gap-4">
-                <Button 
+            <div className="space-y-5">
+              {miVoto ? (
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground bg-muted/50 rounded-xl px-4 py-3">
+                  <CheckCircle className="h-4 w-4 text-success shrink-0" />
+                  <span>Ya votaste <strong>{miVoto === "acuerdo" ? "a favor" : "en contra"}</strong> en este caso.</span>
+                </div>
+              ) : null}
+
+              <div className="flex gap-2">
+                <Button
                   onClick={() => handleVoto("acuerdo")}
-                  disabled={submitVoto.isPending}
-                  className="flex-1 h-14 bg-success hover:bg-success/90 text-success-foreground font-bold text-lg"
+                  disabled={miVoto !== null || submitVoto.isPending}
+                  size="sm"
+                  className={`flex-1 h-10 font-bold text-sm transition-all ${
+                    miVoto === "acuerdo"
+                      ? "bg-success text-success-foreground ring-2 ring-success ring-offset-2"
+                      : miVoto !== null
+                      ? "bg-success/40 text-success-foreground/60 cursor-not-allowed"
+                      : "bg-success hover:bg-success/90 text-success-foreground"
+                  }`}
                   data-testid={`btn-vote-acuerdo-${casoId}`}
                 >
-                  <ThumbsUp className="mr-2 h-5 w-5" /> Acuerdo ({votos.acuerdo})
+                  <ThumbsUp className="mr-1.5 h-4 w-4" />
+                  Acuerdo ({votos.acuerdo})
                 </Button>
-                <Button 
+                <Button
                   onClick={() => handleVoto("desacuerdo")}
-                  disabled={submitVoto.isPending}
-                  className="flex-1 h-14 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold text-lg"
+                  disabled={miVoto !== null || submitVoto.isPending}
+                  size="sm"
+                  className={`flex-1 h-10 font-bold text-sm transition-all ${
+                    miVoto === "desacuerdo"
+                      ? "bg-destructive text-destructive-foreground ring-2 ring-destructive ring-offset-2"
+                      : miVoto !== null
+                      ? "bg-destructive/40 text-destructive-foreground/60 cursor-not-allowed"
+                      : "bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                  }`}
                   data-testid={`btn-vote-desacuerdo-${casoId}`}
                 >
-                  <ThumbsDown className="mr-2 h-5 w-5" /> Desacuerdo ({votos.desacuerdo})
+                  <ThumbsDown className="mr-1.5 h-4 w-4" />
+                  Desacuerdo ({votos.desacuerdo})
                 </Button>
               </div>
-              
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-bold text-muted-foreground">
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-semibold text-muted-foreground">
                   <span>{votos.acuerdo} acuerdos</span>
+                  <span>{votos.total} votos totales</span>
                   <span>{votos.desacuerdo} desacuerdos</span>
                 </div>
-                <div className="h-4 w-full bg-muted rounded-full overflow-hidden flex">
+                <div className="h-3 w-full bg-muted rounded-full overflow-hidden flex">
                   {votos.total > 0 ? (
                     <>
-                      <div 
-                        className="bg-success h-full transition-all duration-500" 
+                      <div
+                        className="bg-success h-full transition-all duration-500"
                         style={{ width: `${(votos.acuerdo / votos.total) * 100}%` }}
                       />
-                      <div 
-                        className="bg-destructive h-full transition-all duration-500" 
+                      <div
+                        className="bg-destructive h-full transition-all duration-500"
                         style={{ width: `${(votos.desacuerdo / votos.total) * 100}%` }}
                       />
                     </>
@@ -127,42 +183,41 @@ export function CasoForo({ casoId }: { casoId: number }) {
             </div>
           )}
         </TabsContent>
-        
+
         <TabsContent value="comentarios" className="space-y-6">
-          <h3 className="font-display font-bold text-xl">Comentarios</h3>
-          
-          <form onSubmit={handleComentario} className="space-y-4 bg-muted/30 p-4 rounded-xl border border-border">
+          <h3 className="font-display font-bold text-lg">Comentarios</h3>
+
+          <form onSubmit={handleComentario} className="space-y-3 bg-muted/30 p-4 rounded-xl border border-border">
             <h4 className="font-bold text-sm">Deja tu opinión</h4>
-            <div className="space-y-3">
-              <Input 
-                placeholder="Tu nombre" 
-                value={autor}
-                onChange={(e) => setAutor(e.target.value)}
-                maxLength={50}
-                required
-                data-testid={`input-comentario-autor-${casoId}`}
-              />
-              <Textarea 
-                placeholder="¿Qué te parece este caso?" 
-                value={contenido}
-                onChange={(e) => setContenido(e.target.value)}
-                maxLength={500}
-                className="resize-none h-24"
-                required
-                data-testid={`input-comentario-contenido-${casoId}`}
-              />
-              <Button 
-                type="submit" 
-                disabled={createComentario.isPending || !autor.trim() || !contenido.trim()}
-                className="w-full"
-                data-testid={`btn-submit-comentario-${casoId}`}
-              >
-                <Send className="mr-2 h-4 w-4" /> Enviar comentario
-              </Button>
-            </div>
+            <Input
+              placeholder="Tu nombre"
+              value={autor}
+              onChange={(e) => setAutor(e.target.value)}
+              maxLength={50}
+              required
+              data-testid={`input-comentario-autor-${casoId}`}
+            />
+            <Textarea
+              placeholder="¿Qué te parece este caso?"
+              value={contenido}
+              onChange={(e) => setContenido(e.target.value)}
+              maxLength={500}
+              className="resize-none h-24"
+              required
+              data-testid={`input-comentario-contenido-${casoId}`}
+            />
+            <Button
+              type="submit"
+              disabled={createComentario.isPending || !autor.trim() || !contenido.trim()}
+              size="sm"
+              className="w-full"
+              data-testid={`btn-submit-comentario-${casoId}`}
+            >
+              <Send className="mr-2 h-4 w-4" /> Enviar comentario
+            </Button>
           </form>
 
-          <div className="space-y-4 mt-6">
+          <div className="space-y-4">
             {isLoadingComentarios ? (
               <div className="space-y-4">
                 <Skeleton className="h-20 w-full" />
