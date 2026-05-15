@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetVotos, useSubmitVoto, getGetVotosQueryKey, useListComentarios, useCreateComentario, getListComentariosQueryKey } from "@workspace/api-client-react";
+import {
+  useGetVotos, useSubmitVoto, getGetVotosQueryKey,
+  useListComentarios, useCreateComentario, getListComentariosQueryKey,
+} from "@workspace/api-client-react";
+import type { VotosCounts, Comentario } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,32 +19,52 @@ export function CasoForo({ casoId }: { casoId: number }) {
   const queryClient = useQueryClient();
   const [autor, setAutor] = useState("");
   const [contenido, setContenido] = useState("");
-  
+
   const { data: votos, isLoading: isLoadingVotos } = useGetVotos(casoId, { query: { enabled: !!casoId } });
   const { data: comentarios, isLoading: isLoadingComentarios } = useListComentarios(casoId, { query: { enabled: !!casoId } });
-  
+
   const submitVoto = useSubmitVoto();
   const createComentario = useCreateComentario();
 
   const handleVoto = (tipo: "acuerdo" | "desacuerdo") => {
+    // Actualización optimista inmediata antes de recibir respuesta del servidor
+    const prevVotos = queryClient.getQueryData<VotosCounts>(getGetVotosQueryKey(casoId));
+    queryClient.setQueryData<VotosCounts>(getGetVotosQueryKey(casoId), (old) => {
+      if (!old) return old;
+      return { ...old, [tipo]: old[tipo] + 1, total: old.total + 1 };
+    });
+
     submitVoto.mutate(
       { id: casoId, data: { tipo } },
-      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetVotosQueryKey(casoId) }) }
+      {
+        onSuccess: (data) => {
+          // Usar los datos reales del servidor
+          queryClient.setQueryData<VotosCounts>(getGetVotosQueryKey(casoId), data);
+        },
+        onError: () => {
+          // Revertir si falla
+          queryClient.setQueryData<VotosCounts>(getGetVotosQueryKey(casoId), prevVotos);
+        },
+      }
     );
   };
 
   const handleComentario = (e: React.FormEvent) => {
     e.preventDefault();
     if (!autor.trim() || !contenido.trim()) return;
-    
+
     createComentario.mutate(
-      { id: casoId, data: { autor, contenido } },
-      { 
-        onSuccess: () => {
+      { id: casoId, data: { autor: autor.trim(), contenido: contenido.trim() } },
+      {
+        onSuccess: (nuevoComentario) => {
           setAutor("");
           setContenido("");
-          queryClient.invalidateQueries({ queryKey: getListComentariosQueryKey(casoId) });
-        } 
+          // Insertar el comentario al inicio de la lista de forma inmediata
+          queryClient.setQueryData<Comentario[]>(
+            getListComentariosQueryKey(casoId),
+            (old) => (old ? [nuevoComentario, ...old] : [nuevoComentario])
+          );
+        },
       }
     );
   };
