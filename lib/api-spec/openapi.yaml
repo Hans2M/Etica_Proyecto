@@ -14,6 +14,8 @@ tags:
     description: Casos legales
   - name: stats
     description: Estadísticas del juego
+  - name: foro
+    description: Foro y comentarios por caso
 
 paths:
   /healthz:
@@ -114,6 +116,22 @@ paths:
               schema:
                 $ref: "#/components/schemas/CasosStats"
 
+  /casos/polemicos:
+    get:
+      operationId: getCasosPolemicos
+      tags: [foro]
+      summary: Get most debated cases
+      description: Returns cases with the most comments or polarized votes
+      responses:
+        "200":
+          description: List of debated cases with vote/comment counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CasoPolemico"
+
   /casos/{id}:
     get:
       operationId: getCaso
@@ -132,6 +150,130 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Caso"
+        "404":
+          description: Caso not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /casos/{id}/comentarios:
+    get:
+      operationId: listComentarios
+      tags: [foro]
+      summary: List comments for a caso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comentario"
+        "404":
+          description: Caso not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      operationId: createComentario
+      tags: [foro]
+      summary: Add a comment to a caso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateComentarioBody"
+      responses:
+        "201":
+          description: Created comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comentario"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Caso not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /casos/{id}/votos:
+    get:
+      operationId: getVotos
+      tags: [foro]
+      summary: Get vote counts for a caso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Vote counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VotosCounts"
+        "404":
+          description: Caso not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      operationId: submitVoto
+      tags: [foro]
+      summary: Submit a vote on a caso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitVotoBody"
+      responses:
+        "200":
+          description: Updated vote counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VotosCounts"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Caso not found
           content:
@@ -213,6 +355,90 @@ components:
         - baseLegal
         - consecuencia
         - createdAt
+
+    Comentario:
+      type: object
+      properties:
+        id:
+          type: integer
+        casoId:
+          type: integer
+        autor:
+          type: string
+        contenido:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - casoId
+        - autor
+        - contenido
+        - createdAt
+
+    CreateComentarioBody:
+      type: object
+      properties:
+        autor:
+          type: string
+        contenido:
+          type: string
+      required:
+        - autor
+        - contenido
+
+    VotosCounts:
+      type: object
+      properties:
+        casoId:
+          type: integer
+        acuerdo:
+          type: integer
+        desacuerdo:
+          type: integer
+        total:
+          type: integer
+      required:
+        - casoId
+        - acuerdo
+        - desacuerdo
+        - total
+
+    SubmitVotoBody:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum: [acuerdo, desacuerdo]
+      required:
+        - tipo
+
+    CasoPolemico:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        categoria:
+          type: ["string", "null"]
+        respuestaCorrecta:
+          type: string
+          enum: [legal, ilegal, depende]
+        totalComentarios:
+          type: integer
+        acuerdo:
+          type: integer
+        desacuerdo:
+          type: integer
+      required:
+        - id
+        - titulo
+        - respuestaCorrecta
+        - totalComentarios
+        - acuerdo
+        - desacuerdo
 
     SubmitRespuestaBody:
       type: object

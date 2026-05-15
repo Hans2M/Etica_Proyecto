@@ -31,6 +31,58 @@ export interface Caso {
   createdAt: string;
 }
 
+export interface Comentario {
+  id: number;
+  casoId: number;
+  autor: string;
+  contenido: string;
+  createdAt: string;
+}
+
+export interface CreateComentarioBody {
+  autor: string;
+  contenido: string;
+}
+
+export interface VotosCounts {
+  casoId: number;
+  acuerdo: number;
+  desacuerdo: number;
+  total: number;
+}
+
+export type SubmitVotoBodyTipo =
+  (typeof SubmitVotoBodyTipo)[keyof typeof SubmitVotoBodyTipo];
+
+export const SubmitVotoBodyTipo = {
+  acuerdo: "acuerdo",
+  desacuerdo: "desacuerdo",
+} as const;
+
+export interface SubmitVotoBody {
+  tipo: SubmitVotoBodyTipo;
+}
+
+export type CasoPolemicoRespuestaCorrecta =
+  (typeof CasoPolemicoRespuestaCorrecta)[keyof typeof CasoPolemicoRespuestaCorrecta];
+
+export const CasoPolemicoRespuestaCorrecta = {
+  legal: "legal",
+  ilegal: "ilegal",
+  depende: "depende",
+} as const;
+
+export interface CasoPolemico {
+  id: number;
+  titulo: string;
+  /** @nullable */
+  categoria?: string | null;
+  respuestaCorrecta: CasoPolemicoRespuestaCorrecta;
+  totalComentarios: number;
+  acuerdo: number;
+  desacuerdo: number;
+}
+
 export type SubmitRespuestaBodyRespuesta =
   (typeof SubmitRespuestaBodyRespuesta)[keyof typeof SubmitRespuestaBodyRespuesta];
 

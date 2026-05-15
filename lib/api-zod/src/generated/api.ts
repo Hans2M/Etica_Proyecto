@@ -85,6 +85,23 @@ export const GetCasosStatsResponse = zod.object({
 });
 
 /**
+ * Returns cases with the most comments or polarized votes
+ * @summary Get most debated cases
+ */
+export const GetCasosPolemicosResponseItem = zod.object({
+  id: zod.number(),
+  titulo: zod.string(),
+  categoria: zod.string().nullish(),
+  respuestaCorrecta: zod.enum(["legal", "ilegal", "depende"]),
+  totalComentarios: zod.number(),
+  acuerdo: zod.number(),
+  desacuerdo: zod.number(),
+});
+export const GetCasosPolemicosResponse = zod.array(
+  GetCasosPolemicosResponseItem,
+);
+
+/**
  * @summary Get a specific caso
  */
 export const GetCasoParams = zod.object({
@@ -101,6 +118,66 @@ export const GetCasoResponse = zod.object({
   baseLegal: zod.string(),
   consecuencia: zod.string(),
   createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary List comments for a caso
+ */
+export const ListComentariosParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListComentariosResponseItem = zod.object({
+  id: zod.number(),
+  casoId: zod.number(),
+  autor: zod.string(),
+  contenido: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListComentariosResponse = zod.array(ListComentariosResponseItem);
+
+/**
+ * @summary Add a comment to a caso
+ */
+export const CreateComentarioParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateComentarioBody = zod.object({
+  autor: zod.string(),
+  contenido: zod.string(),
+});
+
+/**
+ * @summary Get vote counts for a caso
+ */
+export const GetVotosParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetVotosResponse = zod.object({
+  casoId: zod.number(),
+  acuerdo: zod.number(),
+  desacuerdo: zod.number(),
+  total: zod.number(),
+});
+
+/**
+ * @summary Submit a vote on a caso
+ */
+export const SubmitVotoParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SubmitVotoBody = zod.object({
+  tipo: zod.enum(["acuerdo", "desacuerdo"]),
+});
+
+export const SubmitVotoResponse = zod.object({
+  casoId: zod.number(),
+  acuerdo: zod.number(),
+  desacuerdo: zod.number(),
+  total: zod.number(),
 });
 
 /**

@@ -7,9 +7,13 @@
  */
 
 export * from "./caso";
+export * from "./casoPolemico";
+export * from "./casoPolemicoRespuestaCorrecta";
 export * from "./casoRespuestaCorrecta";
 export * from "./casosStats";
 export * from "./categoriaCount";
+export * from "./comentario";
+export * from "./createComentarioBody";
 export * from "./errorResponse";
 export * from "./getCasoAleatorioParams";
 export * from "./healthStatus";
@@ -19,3 +23,6 @@ export * from "./respuestaFeedback";
 export * from "./respuestaFeedbackRespuestaCorrecta";
 export * from "./submitRespuestaBody";
 export * from "./submitRespuestaBodyRespuesta";
+export * from "./submitVotoBody";
+export * from "./submitVotoBodyTipo";
+export * from "./votosCounts";

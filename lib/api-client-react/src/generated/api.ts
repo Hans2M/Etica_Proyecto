@@ -18,13 +18,18 @@ import type {
 
 import type {
   Caso,
+  CasoPolemico,
   CasosStats,
+  Comentario,
+  CreateComentarioBody,
   ErrorResponse,
   GetCasoAleatorioParams,
   HealthStatus,
   ListCasosParams,
   RespuestaFeedback,
   SubmitRespuestaBody,
+  SubmitVotoBody,
+  VotosCounts,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -458,6 +463,82 @@ export function useGetCasosStats<
 }
 
 /**
+ * Returns cases with the most comments or polarized votes
+ * @summary Get most debated cases
+ */
+export const getGetCasosPolemicosUrl = () => {
+  return `/api/casos/polemicos`;
+};
+
+export const getCasosPolemicos = async (
+  options?: RequestInit,
+): Promise<CasoPolemico[]> => {
+  return customFetch<CasoPolemico[]>(getGetCasosPolemicosUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCasosPolemicosQueryKey = () => {
+  return [`/api/casos/polemicos`] as const;
+};
+
+export const getGetCasosPolemicosQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCasosPolemicos>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCasosPolemicos>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCasosPolemicosQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCasosPolemicos>>
+  > = ({ signal }) => getCasosPolemicos({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCasosPolemicos>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCasosPolemicosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCasosPolemicos>>
+>;
+export type GetCasosPolemicosQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get most debated cases
+ */
+
+export function useGetCasosPolemicos<
+  TData = Awaited<ReturnType<typeof getCasosPolemicos>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCasosPolemicos>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCasosPolemicosQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Get a specific caso
  */
 export const getGetCasoUrl = (id: number) => {
@@ -533,6 +614,352 @@ export function useGetCaso<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary List comments for a caso
+ */
+export const getListComentariosUrl = (id: number) => {
+  return `/api/casos/${id}/comentarios`;
+};
+
+export const listComentarios = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Comentario[]> => {
+  return customFetch<Comentario[]>(getListComentariosUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListComentariosQueryKey = (id: number) => {
+  return [`/api/casos/${id}/comentarios`] as const;
+};
+
+export const getListComentariosQueryOptions = <
+  TData = Awaited<ReturnType<typeof listComentarios>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listComentarios>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListComentariosQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listComentarios>>> = ({
+    signal,
+  }) => listComentarios(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listComentarios>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListComentariosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listComentarios>>
+>;
+export type ListComentariosQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List comments for a caso
+ */
+
+export function useListComentarios<
+  TData = Awaited<ReturnType<typeof listComentarios>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listComentarios>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListComentariosQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a comment to a caso
+ */
+export const getCreateComentarioUrl = (id: number) => {
+  return `/api/casos/${id}/comentarios`;
+};
+
+export const createComentario = async (
+  id: number,
+  createComentarioBody: CreateComentarioBody,
+  options?: RequestInit,
+): Promise<Comentario> => {
+  return customFetch<Comentario>(getCreateComentarioUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createComentarioBody),
+  });
+};
+
+export const getCreateComentarioMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createComentario>>,
+    TError,
+    { id: number; data: BodyType<CreateComentarioBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createComentario>>,
+  TError,
+  { id: number; data: BodyType<CreateComentarioBody> },
+  TContext
+> => {
+  const mutationKey = ["createComentario"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createComentario>>,
+    { id: number; data: BodyType<CreateComentarioBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createComentario(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateComentarioMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createComentario>>
+>;
+export type CreateComentarioMutationBody = BodyType<CreateComentarioBody>;
+export type CreateComentarioMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Add a comment to a caso
+ */
+export const useCreateComentario = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createComentario>>,
+    TError,
+    { id: number; data: BodyType<CreateComentarioBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createComentario>>,
+  TError,
+  { id: number; data: BodyType<CreateComentarioBody> },
+  TContext
+> => {
+  return useMutation(getCreateComentarioMutationOptions(options));
+};
+
+/**
+ * @summary Get vote counts for a caso
+ */
+export const getGetVotosUrl = (id: number) => {
+  return `/api/casos/${id}/votos`;
+};
+
+export const getVotos = async (
+  id: number,
+  options?: RequestInit,
+): Promise<VotosCounts> => {
+  return customFetch<VotosCounts>(getGetVotosUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetVotosQueryKey = (id: number) => {
+  return [`/api/casos/${id}/votos`] as const;
+};
+
+export const getGetVotosQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVotos>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVotos>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetVotosQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getVotos>>> = ({
+    signal,
+  }) => getVotos(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getVotos>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetVotosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVotos>>
+>;
+export type GetVotosQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get vote counts for a caso
+ */
+
+export function useGetVotos<
+  TData = Awaited<ReturnType<typeof getVotos>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVotos>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVotosQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Submit a vote on a caso
+ */
+export const getSubmitVotoUrl = (id: number) => {
+  return `/api/casos/${id}/votos`;
+};
+
+export const submitVoto = async (
+  id: number,
+  submitVotoBody: SubmitVotoBody,
+  options?: RequestInit,
+): Promise<VotosCounts> => {
+  return customFetch<VotosCounts>(getSubmitVotoUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(submitVotoBody),
+  });
+};
+
+export const getSubmitVotoMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitVoto>>,
+    TError,
+    { id: number; data: BodyType<SubmitVotoBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitVoto>>,
+  TError,
+  { id: number; data: BodyType<SubmitVotoBody> },
+  TContext
+> => {
+  const mutationKey = ["submitVoto"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitVoto>>,
+    { id: number; data: BodyType<SubmitVotoBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return submitVoto(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitVotoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitVoto>>
+>;
+export type SubmitVotoMutationBody = BodyType<SubmitVotoBody>;
+export type SubmitVotoMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Submit a vote on a caso
+ */
+export const useSubmitVoto = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitVoto>>,
+    TError,
+    { id: number; data: BodyType<SubmitVotoBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitVoto>>,
+  TError,
+  { id: number; data: BodyType<SubmitVotoBody> },
+  TContext
+> => {
+  return useMutation(getSubmitVotoMutationOptions(options));
+};
 
 /**
  * Validates the user's answer and returns feedback

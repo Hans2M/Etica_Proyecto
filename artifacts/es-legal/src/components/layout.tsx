@@ -1,18 +1,22 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Scale, Search, BarChart3, Home, Activity } from "lucide-react";
+import { Scale, Search, BarChart3, Home, Activity, MessageSquare, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHealthCheck } from "@workspace/api-client-react";
+import { useTheme } from "@/hooks/use-theme";
+import { Button } from "@/components/ui/button";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { data: health } = useHealthCheck();
+  const { theme, setTheme } = useTheme();
 
   const navItems = [
     { href: "/", label: "Inicio", icon: Home },
     { href: "/jugar", label: "Jugar", icon: Scale },
     { href: "/buscar", label: "Buscar", icon: Search },
     { href: "/estadisticas", label: "Estadísticas", icon: BarChart3 },
+    { href: "/foro", label: "Foro", icon: MessageSquare },
   ];
 
   return (
@@ -39,7 +43,31 @@ export function Layout({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              className="ml-2 rounded-full"
+              data-testid="btn-theme-toggle"
+            >
+              {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+              <span className="sr-only">Toggle theme</span>
+            </Button>
           </nav>
+          
+          <div className="md:hidden flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              className="rounded-full"
+              data-testid="btn-theme-toggle-mobile"
+            >
+              {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+              <span className="sr-only">Toggle theme</span>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -50,7 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden sticky bottom-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="grid grid-cols-4 h-16">
+        <div className="grid grid-cols-5 h-16">
           {navItems.map((item) => (
             <Link
               key={item.href}

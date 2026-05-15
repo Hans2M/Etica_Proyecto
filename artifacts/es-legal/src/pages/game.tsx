@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, XCircle, ArrowRight, Award, BookOpen, AlertOctagon, Scale } from "lucide-react";
+import { CheckCircle2, XCircle, ArrowRight, Award, BookOpen, AlertOctagon, Scale, Volume2, VolumeX, MessageSquare, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RespuestaFeedback, Caso } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { CasoForo } from "@/components/caso-foro";
 
 export default function Game() {
   const { score, answeredIds, addScore, markAnswered } = useGame();
@@ -23,6 +24,28 @@ export default function Game() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   // Caso "congelado" que se muestra en pantalla — solo cambia al pasar al siguiente
   const [displayedCaso, setDisplayedCaso] = useState<Caso | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [showForo, setShowForo] = useState(false);
+
+  const speak = (text: string) => {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "es-PE"; // Peruvian Spanish
+    utterance.rate = 0.95;
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stopSpeaking = () => {
+    window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+  };
+  
+  useEffect(() => {
+    stopSpeaking();
+  }, [displayedCaso, feedback]);
 
   const excludeIdsStr = answeredIds.join(",");
   const { data: caso, isLoading, isRefetching } = useGetCasoAleatorio(
@@ -74,6 +97,7 @@ export default function Game() {
   const handleNext = () => {
     setFeedback(null);
     setSelectedAnswer(null);
+    setShowForo(false);
     // Al limpiar el feedback, el useEffect detectará el caso ya cargado y lo mostrará
   };
 
@@ -145,11 +169,28 @@ export default function Game() {
               feedback ? "border-muted ring-2 ring-muted ring-offset-2" : "border-border shadow-md"
             )}>
               <div className="space-y-6">
-                {displayedCaso.categoria && (
-                  <Badge variant="secondary" className="font-bold tracking-widest text-xs uppercase px-3 py-1">
-                    {displayedCaso.categoria}
-                  </Badge>
-                )}
+                <div className="flex items-center justify-between">
+                  {displayedCaso.categoria && (
+                    <Badge variant="secondary" className="font-bold tracking-widest text-xs uppercase px-3 py-1">
+                      {displayedCaso.categoria}
+                    </Badge>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="rounded-full h-10 w-10 text-primary border-primary/20 hover:bg-primary/10"
+                    onClick={() => {
+                      if (isSpeaking) {
+                        stopSpeaking();
+                      } else {
+                        speak(`${displayedCaso.titulo}. ${displayedCaso.descripcion}`);
+                      }
+                    }}
+                    data-testid="btn-tts"
+                  >
+                    {isSpeaking ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                  </Button>
+                </div>
                 <div className="space-y-4">
                   <h2 className="text-2xl md:text-3xl font-display font-bold leading-tight">
                     {displayedCaso.titulo}
@@ -253,6 +294,25 @@ export default function Game() {
                 >
                   Siguiente caso <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
+                
+                <div className="pt-4 border-t border-border mt-6">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full font-bold text-muted-foreground hover:text-foreground"
+                    onClick={() => setShowForo(!showForo)}
+                    data-testid="btn-toggle-foro"
+                  >
+                    <MessageSquare className="mr-2 h-4 w-4" /> 
+                    Ver opiniones de este caso
+                    {showForo ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />}
+                  </Button>
+                  
+                  {showForo && (
+                    <div className="mt-4 animate-in slide-in-from-top-2 duration-300">
+                      <CasoForo casoId={displayedCaso.id} />
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
