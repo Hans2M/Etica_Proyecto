@@ -122,38 +122,38 @@ export function CasoForo({ casoId }: { casoId: number }) {
                 </div>
               ) : null}
 
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Button
                   onClick={() => handleVoto("acuerdo")}
                   disabled={miVoto !== null || submitVoto.isPending}
                   size="sm"
-                  className={`flex-1 h-10 font-bold text-sm transition-all ${
+                  className={`h-9 font-bold text-xs transition-all ${
                     miVoto === "acuerdo"
-                      ? "bg-success text-success-foreground ring-2 ring-success ring-offset-2"
+                      ? "bg-success text-success-foreground ring-2 ring-success ring-offset-1"
                       : miVoto !== null
                       ? "bg-success/40 text-success-foreground/60 cursor-not-allowed"
                       : "bg-success hover:bg-success/90 text-success-foreground"
                   }`}
                   data-testid={`btn-vote-acuerdo-${casoId}`}
                 >
-                  <ThumbsUp className="mr-1.5 h-4 w-4" />
-                  Acuerdo ({votos.acuerdo})
+                  <ThumbsUp className="mr-1 h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Acuerdo · {votos.acuerdo}</span>
                 </Button>
                 <Button
                   onClick={() => handleVoto("desacuerdo")}
                   disabled={miVoto !== null || submitVoto.isPending}
                   size="sm"
-                  className={`flex-1 h-10 font-bold text-sm transition-all ${
+                  className={`h-9 font-bold text-xs transition-all ${
                     miVoto === "desacuerdo"
-                      ? "bg-destructive text-destructive-foreground ring-2 ring-destructive ring-offset-2"
+                      ? "bg-destructive text-destructive-foreground ring-2 ring-destructive ring-offset-1"
                       : miVoto !== null
                       ? "bg-destructive/40 text-destructive-foreground/60 cursor-not-allowed"
                       : "bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                   }`}
                   data-testid={`btn-vote-desacuerdo-${casoId}`}
                 >
-                  <ThumbsDown className="mr-1.5 h-4 w-4" />
-                  Desacuerdo ({votos.desacuerdo})
+                  <ThumbsDown className="mr-1 h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Desacuerdo · {votos.desacuerdo}</span>
                 </Button>
               </div>
 
