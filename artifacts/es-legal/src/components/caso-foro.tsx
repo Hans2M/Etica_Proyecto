@@ -16,11 +16,12 @@ import { ThumbsUp, ThumbsDown, Send, MessageCircle, CheckCircle } from "lucide-r
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 
-const STORAGE_KEY = "eslegal_votos";
+const STORAGE_KEY_VOTOS = "eslegal_votos";
+const STORAGE_KEY_AUTOR = "eslegal_autor";
 
 function getVotedCasos(): Record<number, "acuerdo" | "desacuerdo"> {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_VOTOS) ?? "{}");
   } catch {
     return {};
   }
@@ -29,14 +30,23 @@ function getVotedCasos(): Record<number, "acuerdo" | "desacuerdo"> {
 function saveVoto(casoId: number, tipo: "acuerdo" | "desacuerdo") {
   const current = getVotedCasos();
   current[casoId] = tipo;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+  localStorage.setItem(STORAGE_KEY_VOTOS, JSON.stringify(current));
+}
+
+function getSavedAutor(): string {
+  return localStorage.getItem(STORAGE_KEY_AUTOR) ?? "";
+}
+
+function saveAutor(nombre: string) {
+  localStorage.setItem(STORAGE_KEY_AUTOR, nombre);
 }
 
 export function CasoForo({ casoId }: { casoId: number }) {
   const queryClient = useQueryClient();
-  const [autor, setAutor] = useState("");
+  const [autor, setAutor] = useState(() => getSavedAutor());
   const [contenido, setContenido] = useState("");
   const [miVoto, setMiVoto] = useState<"acuerdo" | "desacuerdo" | null>(null);
+  const autorFijo = getSavedAutor() !== "";
 
   useEffect(() => {
     const voted = getVotedCasos();
@@ -88,7 +98,7 @@ export function CasoForo({ casoId }: { casoId: number }) {
       { id: casoId, data: { autor: autor.trim(), contenido: contenido.trim() } },
       {
         onSuccess: (nuevoComentario) => {
-          setAutor("");
+          if (!autorFijo) saveAutor(autor.trim());
           setContenido("");
           queryClient.setQueryData<Comentario[]>(
             getListComentariosQueryKey(casoId),
@@ -189,14 +199,23 @@ export function CasoForo({ casoId }: { casoId: number }) {
 
           <form onSubmit={handleComentario} className="space-y-3 bg-muted/30 p-4 rounded-xl border border-border">
             <h4 className="font-bold text-sm">Deja tu opinión</h4>
-            <Input
-              placeholder="Tu nombre"
-              value={autor}
-              onChange={(e) => setAutor(e.target.value)}
-              maxLength={50}
-              required
-              data-testid={`input-comentario-autor-${casoId}`}
-            />
+            <div className="relative">
+              <Input
+                placeholder="Tu nombre"
+                value={autor}
+                onChange={(e) => !autorFijo && setAutor(e.target.value)}
+                readOnly={autorFijo}
+                maxLength={50}
+                required
+                className={autorFijo ? "pr-24 bg-muted text-muted-foreground cursor-default select-none" : ""}
+                data-testid={`input-comentario-autor-${casoId}`}
+              />
+              {autorFijo && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded">
+                  tu nombre
+                </span>
+              )}
+            </div>
             <Textarea
               placeholder="¿Qué te parece este caso?"
               value={contenido}
