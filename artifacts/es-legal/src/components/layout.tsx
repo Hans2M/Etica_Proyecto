@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Scale, Search, BarChart3, Home, Activity, MessageSquare, Sun, Moon } from "lucide-react";
+import { ShieldCheck, Search, BarChart3, Home, Activity, MessageSquare, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHealthCheck } from "@workspace/api-client-react";
 import { useTheme } from "@/hooks/use-theme";
@@ -13,7 +13,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Inicio", icon: Home },
-    { href: "/jugar", label: "Jugar", icon: Scale },
+    { href: "/jugar", label: "Jugar", icon: ShieldCheck },
     { href: "/buscar", label: "Buscar", icon: Search },
     { href: "/estadisticas", label: "Estadísticas", icon: BarChart3 },
     { href: "/foro", label: "Foro", icon: MessageSquare },
@@ -25,14 +25,14 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-display font-bold text-xl text-primary hover:opacity-80 transition-opacity">
-            <Scale className="w-6 h-6" />
-            <span>¿Es legal o no?</span>
+            <ShieldCheck className="w-6 h-6" />
+            <span>Ética CIP</span>
           </Link>
-          
+
           <nav className="hidden md:flex items-center gap-6">
             {navItems.map((item) => (
-              <Link 
-                key={item.href} 
+              <Link
+                key={item.href}
                 href={item.href}
                 className={cn(
                   "flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary",
@@ -43,7 +43,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
-            
+
             <Button
               variant="ghost"
               size="icon"
@@ -55,7 +55,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="sr-only">Toggle theme</span>
             </Button>
           </nav>
-          
+
           <div className="md:hidden flex items-center">
             <Button
               variant="ghost"
@@ -99,13 +99,13 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="py-6 md:py-8 border-t bg-card mt-auto text-center px-4">
         <div className="flex flex-col items-center justify-center gap-4">
           <p className="text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            © 2025 – ¿Es legal o no? Perú interactivo <br className="md:hidden" />
+            © 2025 – Ética CIP · Simulador de Ética Profesional para Ingenieros del Perú <br className="md:hidden" />
             <span className="hidden md:inline"> | </span>
-            Basado en normas del Congreso de la República del Perú <br className="md:hidden" />
+            Basado en el Reglamento de Ética Profesional del Colegio de Ingenieros del Perú <br className="md:hidden" />
             <span className="hidden md:inline"> | </span>
             Desarrollado por TeamBross
           </p>
-          
+
           {health?.status === "ok" && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-full border">
               <Activity className="w-3 h-3 text-success" />

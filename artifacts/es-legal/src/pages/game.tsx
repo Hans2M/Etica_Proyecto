@@ -1,20 +1,26 @@
 import { useState, useEffect, useCallback } from "react";
 import { useGame } from "@/hooks/use-game";
-import { 
-  useGetCasoAleatorio, 
-  useSubmitRespuesta, 
+import {
+  useGetCasoAleatorio,
+  useSubmitRespuesta,
   useGetCasosStats,
-  getGetCasosStatsQueryKey 
+  getGetCasosStatsQueryKey
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, XCircle, ArrowRight, Award, BookOpen, AlertOctagon, Scale, Volume2, VolumeX, MessageSquare, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle2, XCircle, ArrowRight, Award, BookOpen, AlertOctagon, ShieldCheck, Volume2, VolumeX, MessageSquare, ChevronDown, ChevronUp, Gavel } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RespuestaFeedback, Caso } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CasoForo } from "@/components/caso-foro";
+
+function mapRespuesta(r: string): string {
+  if (r === "legal") return "NO ES FALTA ÉTICA";
+  if (r === "ilegal") return "SÍ ES FALTA ÉTICA";
+  return "DEPENDE DEL CONTEXTO";
+}
 
 export default function Game() {
   const { score, answeredIds, addScore, markAnswered } = useGame();
@@ -22,7 +28,6 @@ export default function Game() {
   const [feedback, setFeedback] = useState<RespuestaFeedback | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  // Caso "congelado" que se muestra en pantalla — solo cambia al pasar al siguiente
   const [displayedCaso, setDisplayedCaso] = useState<Caso | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showForo, setShowForo] = useState(false);
@@ -30,7 +35,7 @@ export default function Game() {
   const speak = (text: string) => {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "es-PE"; // Peruvian Spanish
+    utterance.lang = "es-PE";
     utterance.rate = 0.95;
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
@@ -42,7 +47,7 @@ export default function Game() {
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
   };
-  
+
   useEffect(() => {
     stopSpeaking();
   }, [displayedCaso, feedback]);
@@ -53,7 +58,6 @@ export default function Game() {
     { query: { enabled: true, refetchOnWindowFocus: false } }
   );
 
-  // Solo actualizamos el caso mostrado cuando NO hay feedback activo
   useEffect(() => {
     if (caso && !feedback) {
       setDisplayedCaso(caso);
@@ -65,7 +69,7 @@ export default function Game() {
 
   const handleAnswer = useCallback((respuesta: "legal" | "ilegal" | "depende") => {
     if (!displayedCaso || isSubmitting || feedback) return;
-    
+
     setIsSubmitting(true);
     setSelectedAnswer(respuesta);
 
@@ -98,7 +102,6 @@ export default function Game() {
     setFeedback(null);
     setSelectedAnswer(null);
     setShowForo(false);
-    // Al limpiar el feedback, el useEffect detectará el caso ya cargado y lo mostrará
   };
 
   const totalCases = stats?.total || 0;
@@ -113,7 +116,7 @@ export default function Game() {
           </div>
           <div className="space-y-2">
             <h2 className="text-3xl font-display font-bold text-foreground">¡Completaste todos los casos!</h2>
-            <p className="text-muted-foreground">Has respondido todos los casos disponibles en el juego.</p>
+            <p className="text-muted-foreground">Has respondido todos los dilemas éticos disponibles.</p>
           </div>
           <div className="bg-muted p-4 rounded-xl">
             <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-1">Tu puntaje final</p>
@@ -126,7 +129,7 @@ export default function Game() {
 
   return (
     <div className="flex-1 flex flex-col py-6 px-4 max-w-3xl w-full mx-auto space-y-6">
-      
+
       {/* Header / Stats */}
       <div className="flex items-center justify-between bg-card p-4 rounded-2xl border shadow-sm">
         <div className="flex items-center gap-3">
@@ -199,30 +202,35 @@ export default function Game() {
                     {displayedCaso.descripcion}
                   </p>
                 </div>
+                {!feedback && (
+                  <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground text-center border-t pt-4">
+                    ¿Esta situación constituye una falta ética según el Reglamento del CIP?
+                  </p>
+                )}
               </div>
             </Card>
 
             {/* Answer Buttons */}
             {!feedback && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button 
-                  onClick={() => handleAnswer("legal")}
-                  disabled={isSubmitting}
-                  className="h-20 text-xl font-display font-bold bg-success hover:bg-success/90 text-success-foreground rounded-xl shadow-sm hover:-translate-y-1 transition-all"
-                >
-                  LEGAL
-                </Button>
-                <Button 
+                <Button
                   onClick={() => handleAnswer("ilegal")}
                   disabled={isSubmitting}
-                  className="h-20 text-xl font-display font-bold bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl shadow-sm hover:-translate-y-1 transition-all"
+                  className="h-20 text-lg font-display font-bold bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl shadow-sm hover:-translate-y-1 transition-all"
                 >
-                  ILEGAL
+                  SÍ ES FALTA
                 </Button>
-                <Button 
+                <Button
+                  onClick={() => handleAnswer("legal")}
+                  disabled={isSubmitting}
+                  className="h-20 text-lg font-display font-bold bg-success hover:bg-success/90 text-success-foreground rounded-xl shadow-sm hover:-translate-y-1 transition-all"
+                >
+                  NO ES FALTA
+                </Button>
+                <Button
                   onClick={() => handleAnswer("depende")}
                   disabled={isSubmitting}
-                  className="h-20 text-xl font-display font-bold bg-warning hover:bg-warning/90 text-warning-foreground rounded-xl shadow-sm hover:-translate-y-1 transition-all"
+                  className="h-20 text-lg font-display font-bold bg-warning hover:bg-warning/90 text-warning-foreground rounded-xl shadow-sm hover:-translate-y-1 transition-all"
                 >
                   DEPENDE
                 </Button>
@@ -233,8 +241,8 @@ export default function Game() {
             {feedback && (
               <div className={cn(
                 "p-6 md:p-8 rounded-2xl border-2 space-y-6 animate-in slide-in-from-bottom-4 zoom-in-95 duration-500",
-                feedback.correcto 
-                  ? "bg-success/10 border-success text-success-foreground" 
+                feedback.correcto
+                  ? "bg-success/10 border-success text-success-foreground"
                   : "bg-destructive/10 border-destructive text-destructive-foreground"
               )}>
                 <div className="flex items-start gap-4">
@@ -252,7 +260,7 @@ export default function Game() {
                       {feedback.correcto ? "¡Correcto!" : "Incorrecto"}
                     </h3>
                     <p className="text-foreground/80 font-medium text-lg mt-1">
-                      La respuesta correcta era <strong className="uppercase">{feedback.respuestaCorrecta}</strong>
+                      La respuesta era <strong>{mapRespuesta(feedback.respuestaCorrecta)}</strong>
                     </p>
                     {feedback.correcto && (
                       <Badge className="mt-2 bg-secondary text-secondary-foreground font-bold">
@@ -272,7 +280,7 @@ export default function Game() {
 
                   <div className="bg-background/80 rounded-xl p-5 space-y-2 border">
                     <div className="flex items-center gap-2 font-bold text-foreground font-display">
-                      <Scale className="w-5 h-5 text-secondary" /> Base Legal
+                      <ShieldCheck className="w-5 h-5 text-secondary" /> Normativa CIP
                     </div>
                     <p className="text-foreground leading-relaxed">{feedback.baseLegal}</p>
                   </div>
@@ -280,33 +288,33 @@ export default function Game() {
                   {feedback.consecuencia && (
                     <div className="bg-background/80 rounded-xl p-5 space-y-2 border">
                       <div className="flex items-center gap-2 font-bold text-foreground font-display">
-                        <AlertOctagon className="w-5 h-5 text-destructive" /> Consecuencia
+                        <Gavel className="w-5 h-5 text-destructive" /> Sanción y Consecuencias
                       </div>
                       <p className="text-foreground leading-relaxed">{feedback.consecuencia}</p>
                     </div>
                   )}
                 </div>
 
-                <Button 
+                <Button
                   onClick={handleNext}
                   size="lg"
                   className="w-full h-14 text-lg font-bold rounded-xl mt-4 shadow-md group"
                 >
                   Siguiente caso <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
-                
+
                 <div className="pt-4 border-t border-border mt-6">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     className="w-full font-bold text-muted-foreground hover:text-foreground"
                     onClick={() => setShowForo(!showForo)}
                     data-testid="btn-toggle-foro"
                   >
-                    <MessageSquare className="mr-2 h-4 w-4" /> 
+                    <MessageSquare className="mr-2 h-4 w-4" />
                     Ver opiniones de este caso
                     {showForo ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />}
                   </Button>
-                  
+
                   {showForo && (
                     <div className="mt-4 animate-in slide-in-from-top-2 duration-300">
                       <CasoForo casoId={displayedCaso.id} />

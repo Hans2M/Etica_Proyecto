@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
-import { 
-  useListCasos, 
+import {
+  useListCasos,
   useGetCategorias,
   useGetCaso,
-  getGetCasoQueryKey 
+  getGetCasoQueryKey
 } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Search as SearchIcon, Scale, Loader2, Filter, BookOpen, AlertOctagon } from "lucide-react";
+import { Search as SearchIcon, ShieldCheck, Loader2, Filter, BookOpen, Gavel } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -24,9 +24,15 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
+function mapRespuesta(r: string): string {
+  if (r === "legal") return "No es falta ética";
+  if (r === "ilegal") return "Sí es falta ética";
+  return "Depende del contexto";
+}
+
 function CasoDetails({ id, open, onOpenChange }: { id: number | null, open: boolean, onOpenChange: (o: boolean) => void }) {
-  const { data: caso, isLoading } = useGetCaso(id as number, { 
-    query: { enabled: !!id, queryKey: getGetCasoQueryKey(id as number) } 
+  const { data: caso, isLoading } = useGetCaso(id as number, {
+    query: { enabled: !!id, queryKey: getGetCasoQueryKey(id as number) }
   });
 
   return (
@@ -35,7 +41,7 @@ function CasoDetails({ id, open, onOpenChange }: { id: number | null, open: bool
         <DialogHeader>
           <DialogTitle className="text-2xl font-display font-bold">Detalle del Caso</DialogTitle>
         </DialogHeader>
-        
+
         {!caso || isLoading ? (
           <div className="py-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
         ) : (
@@ -53,10 +59,10 @@ function CasoDetails({ id, open, onOpenChange }: { id: number | null, open: bool
                 {caso.descripcion}
               </p>
             </div>
-            
+
             <div className="p-4 rounded-xl border bg-muted/30">
-              <p className="font-bold mb-1">Respuesta Correcta:</p>
-              <p className="uppercase text-lg font-black text-primary">{caso.respuestaCorrecta}</p>
+              <p className="font-bold mb-1 text-sm uppercase tracking-wider text-muted-foreground">Veredicto:</p>
+              <p className="text-lg font-black text-primary">{mapRespuesta(caso.respuestaCorrecta)}</p>
             </div>
 
             <div className="grid gap-4">
@@ -69,7 +75,7 @@ function CasoDetails({ id, open, onOpenChange }: { id: number | null, open: bool
 
               <div className="bg-background/80 rounded-xl p-5 space-y-2 border">
                 <div className="flex items-center gap-2 font-bold text-foreground font-display">
-                  <Scale className="w-5 h-5 text-secondary" /> Base Legal
+                  <ShieldCheck className="w-5 h-5 text-secondary" /> Normativa CIP
                 </div>
                 <p className="text-foreground leading-relaxed">{caso.baseLegal}</p>
               </div>
@@ -77,7 +83,7 @@ function CasoDetails({ id, open, onOpenChange }: { id: number | null, open: bool
               {caso.consecuencia && (
                 <div className="bg-background/80 rounded-xl p-5 space-y-2 border">
                   <div className="flex items-center gap-2 font-bold text-foreground font-display">
-                    <AlertOctagon className="w-5 h-5 text-destructive" /> Consecuencia
+                    <Gavel className="w-5 h-5 text-destructive" /> Sanción y Consecuencias
                   </div>
                   <p className="text-foreground leading-relaxed">{caso.consecuencia}</p>
                 </div>
@@ -90,23 +96,21 @@ function CasoDetails({ id, open, onOpenChange }: { id: number | null, open: bool
   );
 }
 
-
 export default function Search() {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [categoria, setCategoria] = useState<string>("all");
-  
   const [selectedCasoId, setSelectedCasoId] = useState<number | null>(null);
-  
+
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300);
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
   const { data: categorias } = useGetCategorias();
-  
+
   const { data: casos, isLoading } = useListCasos(
-    { 
+    {
       buscar: debouncedSearch || undefined,
       categoria: categoria !== "all" ? categoria : undefined
     },
@@ -115,21 +119,21 @@ export default function Search() {
 
   return (
     <div className="flex-1 py-8 px-4 max-w-5xl w-full mx-auto space-y-8">
-      
+
       <div className="space-y-4">
         <h1 className="text-4xl font-display font-bold text-foreground flex items-center gap-3">
           <SearchIcon className="w-8 h-8 text-primary" />
           Buscar Casos
         </h1>
         <p className="text-muted-foreground text-lg">
-          Explora la base de datos de casos legales y aprende sobre la normativa peruana.
+          Explora el archivo de dilemas éticos del CIP y consulta el reglamento aplicable a cada situación.
         </p>
       </div>
 
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
           <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-muted-foreground" />
-          <Input 
+          <Input
             type="search"
             placeholder="Buscar por palabra clave o tema..."
             className="w-full h-14 pl-12 pr-4 text-lg rounded-xl border-2 shadow-sm focus-visible:ring-primary bg-card"
@@ -137,7 +141,7 @@ export default function Search() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        
+
         {categorias && (
           <div className="w-full md:w-64">
             <Select value={categoria} onValueChange={setCategoria}>
@@ -166,8 +170,8 @@ export default function Search() {
         ) : casos && casos.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {casos.map((caso) => (
-              <Card 
-                key={caso.id} 
+              <Card
+                key={caso.id}
                 className="p-6 hover:shadow-md transition-all border-border/60 flex flex-col cursor-pointer hover:border-primary/50 group"
                 onClick={() => setSelectedCasoId(caso.id)}
               >
@@ -184,8 +188,8 @@ export default function Search() {
                 </p>
                 <div className="pt-4 border-t flex items-center justify-between mt-auto">
                   <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <Scale className="w-4 h-4 text-secondary" />
-                    Respuesta: <span className="uppercase font-bold">{caso.respuestaCorrecta}</span>
+                    <ShieldCheck className="w-4 h-4 text-secondary" />
+                    <span className="font-bold">{mapRespuesta(caso.respuestaCorrecta)}</span>
                   </div>
                   <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">Ver detalles</Button>
                 </div>
@@ -201,10 +205,10 @@ export default function Search() {
         )}
       </div>
 
-      <CasoDetails 
-        id={selectedCasoId} 
-        open={selectedCasoId !== null} 
-        onOpenChange={(isOpen) => !isOpen && setSelectedCasoId(null)} 
+      <CasoDetails
+        id={selectedCasoId}
+        open={selectedCasoId !== null}
+        onOpenChange={(isOpen) => !isOpen && setSelectedCasoId(null)}
       />
     </div>
   );

@@ -30,6 +30,12 @@ export default function Stats() {
     }
   };
 
+  const mapRespuesta = (r: string) => {
+    if (r === "legal") return "No es falta ética";
+    if (r === "ilegal") return "Sí es falta ética";
+    return "Depende";
+  };
+
   return (
     <div className="flex-1 py-8 px-4 max-w-5xl w-full mx-auto space-y-8">
       
@@ -39,7 +45,7 @@ export default function Stats() {
           Estadísticas Globales
         </h1>
         <p className="text-muted-foreground text-lg">
-          Un vistazo general a la base de datos de casos y sus distribuciones.
+          Distribución de los dilemas éticos del CIP por tipo de falta y área de especialidad.
         </p>
       </div>
 
@@ -54,7 +60,7 @@ export default function Stats() {
           <Card key={resp.respuesta} className="p-6 border shadow-sm flex flex-col justify-between">
             <div className="flex items-center gap-2 mb-4">
               <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${getAnswerColor(resp.respuesta)}`}>
-                {resp.respuesta}
+                {mapRespuesta(resp.respuesta)}
               </div>
             </div>
             <div>

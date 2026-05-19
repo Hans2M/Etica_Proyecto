@@ -1,6 +1,6 @@
-# ¿Es legal o no? – Perú interactivo
+# Ética CIP – Simulador de Ética Profesional para Ingenieros
 
-App web educativa tipo juego donde ciudadanos peruanos aprenden sobre legalidad respondiendo casos reales del día a día, con feedback inmediato, base legal y puntaje.
+App web educativa tipo juego orientada a ingenieros, estudiantes y profesionales afines al CIP. Aprende el Reglamento de Ética Profesional del Colegio de Ingenieros del Perú mediante 15 casos reales del ejercicio de la ingeniería. El usuario decide si cada situación es "Sí es falta ética / No es falta / Depende", recibiendo retroalimentación con el artículo del reglamento, la sanción y consecuencias prácticas.
 
 ## Run & Operate
 
@@ -37,7 +37,7 @@ App web educativa tipo juego donde ciudadanos peruanos aprenden sobre legalidad 
 - `lib/api-zod/src/index.ts` exports only from `./generated/api` (not types/) to avoid duplicate exports conflict
 - Casos routes define fixed paths before `/:id` so `/aleatorio`, `/categorias`, `/stats` don't get captured by the param route
 - Game state (score, seen case IDs) is persisted in localStorage via `use-game.tsx` hook
-- 15 pre-seeded real Peruvian legal cases covering: privacidad, tránsito, laboral, académico, digital, salud pública, comercio, derechos civiles, cultura, consumidor
+- 15 casos CIP de ética profesional cubriendo: Ejercicio Profesional, Ética Profesional, Responsabilidad Técnica, Confidencialidad, Conflicto de Intereses, Integridad Técnica, Responsabilidad Profesional
 
 ## Product
 
