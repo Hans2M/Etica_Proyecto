@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./aciertosCategoria";
 export * from "./caso";
 export * from "./casoPolemico";
 export * from "./casoPolemicoRespuestaCorrecta";

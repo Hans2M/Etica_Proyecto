@@ -1,6 +1,6 @@
 import { useGetCasosStats } from "@workspace/api-client-react";
 import { Card } from "@/components/ui/card";
-import { BarChart3, Database, PieChart as PieChartIcon, BookOpen } from "lucide-react";
+import { BarChart3, Database, Target } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   PieChart,
@@ -54,10 +54,16 @@ export default function Stats() {
     return "Depende";
   };
 
-  const pieData = stats.porCategoria.map((cat) => ({
-    name: cat.categoria,
-    value: cat.cantidad,
-  }));
+  const hasAciertosData = stats.aciertosPorCategoria && stats.aciertosPorCategoria.length > 0;
+
+  const pieData = hasAciertosData
+    ? stats.aciertosPorCategoria.map((cat) => ({
+        name: cat.categoria,
+        value: cat.totalAciertos,
+        porcentaje: cat.porcentaje,
+        totalRespuestas: cat.totalRespuestas,
+      }))
+    : [];
 
   const renderCustomLabel = ({
     cx,
@@ -131,52 +137,68 @@ export default function Stats() {
 
       <div className="mt-12 space-y-6">
         <h2 className="text-2xl font-display font-bold flex items-center gap-2">
-          <PieChartIcon className="w-6 h-6 text-secondary" />
-          Distribución por Categorías
+          <Target className="w-6 h-6 text-secondary" />
+          ¿En qué categorías aciertan más los usuarios?
         </h2>
 
         <Card className="p-6 md:p-8 border shadow-sm">
-          <div className="w-full" style={{ height: 420 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="45%"
-                  outerRadius={150}
-                  dataKey="value"
-                  labelLine={false}
-                  label={renderCustomLabel}
-                >
-                  {pieData.map((_, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={PIE_COLORS[index % PIE_COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value: number, name: string) => [
-                    `${value} caso${value !== 1 ? "s" : ""}`,
-                    name,
-                  ]}
-                  contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid hsl(var(--border))",
-                    fontSize: "14px",
-                    fontWeight: "600",
-                  }}
-                />
-                <Legend
-                  iconType="circle"
-                  iconSize={10}
-                  formatter={(value) => (
-                    <span style={{ fontSize: "13px", fontWeight: 600 }}>{value}</span>
-                  )}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+          {!hasAciertosData ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <Target className="w-12 h-12 text-muted-foreground/30 mb-4" />
+              <p className="text-lg font-bold text-foreground">Aún no hay datos</p>
+              <p className="text-muted-foreground mt-1 max-w-sm">
+                Este gráfico se llenará conforme los usuarios jueguen y respondan casos.
+                ¡Empieza a jugar para ver tus estadísticas!
+              </p>
+            </div>
+          ) : (
+            <div className="w-full" style={{ height: 460 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="44%"
+                    outerRadius={155}
+                    dataKey="value"
+                    labelLine={false}
+                    label={renderCustomLabel}
+                  >
+                    {pieData.map((_, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={PIE_COLORS[index % PIE_COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value: number, _name: string, props: { payload?: { porcentaje?: number; totalRespuestas?: number } }) => {
+                      const payload = props.payload;
+                      const pct = payload?.porcentaje ?? 0;
+                      const total = payload?.totalRespuestas ?? 0;
+                      return [
+                        `${value} aciertos de ${total} intentos (${pct}% correcto)`,
+                        "Aciertos",
+                      ];
+                    }}
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid hsl(var(--border))",
+                      fontSize: "13px",
+                      fontWeight: "600",
+                    }}
+                  />
+                  <Legend
+                    iconType="circle"
+                    iconSize={10}
+                    formatter={(value) => (
+                      <span style={{ fontSize: "13px", fontWeight: 600 }}>{value}</span>
+                    )}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </Card>
       </div>
 

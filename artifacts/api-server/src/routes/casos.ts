@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { sql, ilike, or, notInArray, isNotNull, eq, and } from "drizzle-orm";
-import { db, casosTable } from "@workspace/db";
+import { db, casosTable, respuestasUsuariosTable } from "@workspace/db";
 import {
   ListCasosQueryParams,
   GetCasoAleatorioQueryParams,
@@ -141,6 +141,16 @@ router.get("/casos/stats", async (_req, res): Promise<void> => {
     .groupBy(casosTable.respuestaCorrecta)
     .orderBy(casosTable.respuestaCorrecta);
 
+  const aciertosPorCategoriaResult = await db
+    .select({
+      categoria: respuestasUsuariosTable.categoria,
+      totalRespuestas: sql<number>`count(*)`,
+      totalAciertos: sql<number>`count(case when ${respuestasUsuariosTable.correcto} = true then 1 end)`,
+    })
+    .from(respuestasUsuariosTable)
+    .groupBy(respuestasUsuariosTable.categoria)
+    .orderBy(respuestasUsuariosTable.categoria);
+
   res.json({
     total,
     porCategoria: porCategoriaResult.map((r) => ({
@@ -151,6 +161,16 @@ router.get("/casos/stats", async (_req, res): Promise<void> => {
       respuesta: r.respuesta,
       cantidad: Number(r.cantidad),
     })),
+    aciertosPorCategoria: aciertosPorCategoriaResult.map((r) => {
+      const total = Number(r.totalRespuestas);
+      const aciertos = Number(r.totalAciertos);
+      return {
+        categoria: r.categoria ?? "Sin categoría",
+        totalRespuestas: total,
+        totalAciertos: aciertos,
+        porcentaje: total > 0 ? Math.round((aciertos / total) * 100) : 0,
+      };
+    }),
   });
 });
 
@@ -195,6 +215,12 @@ router.post("/respuestas", async (req, res): Promise<void> => {
 
   const correcto = caso.respuestaCorrecta === respuesta;
   const puntos = correcto ? 10 : 0;
+
+  await db.insert(respuestasUsuariosTable).values({
+    casoId: caso.id,
+    correcto,
+    categoria: caso.categoria,
+  });
 
   res.json({
     correcto,

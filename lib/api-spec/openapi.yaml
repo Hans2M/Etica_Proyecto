@@ -489,10 +489,15 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RespuestaCount"
+        aciertosPorCategoria:
+          type: array
+          items:
+            $ref: "#/components/schemas/AciertosCategoria"
       required:
         - total
         - porCategoria
         - porRespuesta
+        - aciertosPorCategoria
 
     CategoriaCount:
       type: object
@@ -515,6 +520,23 @@ components:
       required:
         - respuesta
         - cantidad
+
+    AciertosCategoria:
+      type: object
+      properties:
+        categoria:
+          type: string
+        totalRespuestas:
+          type: integer
+        totalAciertos:
+          type: integer
+        porcentaje:
+          type: number
+      required:
+        - categoria
+        - totalRespuestas
+        - totalAciertos
+        - porcentaje
 
     ErrorResponse:
       type: object

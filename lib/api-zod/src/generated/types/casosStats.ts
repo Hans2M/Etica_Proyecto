@@ -5,6 +5,7 @@
  * API specification for ¿Es legal o no? – Perú interactivo
  * OpenAPI spec version: 0.1.0
  */
+import type { AciertosCategoria } from "./aciertosCategoria";
 import type { CategoriaCount } from "./categoriaCount";
 import type { RespuestaCount } from "./respuestaCount";
 
@@ -12,4 +13,5 @@ export interface CasosStats {
   total: number;
   porCategoria: CategoriaCount[];
   porRespuesta: RespuestaCount[];
+  aciertosPorCategoria: AciertosCategoria[];
 }

@@ -125,10 +125,18 @@ export interface RespuestaCount {
   cantidad: number;
 }
 
+export interface AciertosCategoria {
+  categoria: string;
+  totalRespuestas: number;
+  totalAciertos: number;
+  porcentaje: number;
+}
+
 export interface CasosStats {
   total: number;
   porCategoria: CategoriaCount[];
   porRespuesta: RespuestaCount[];
+  aciertosPorCategoria: AciertosCategoria[];
 }
 
 export interface ErrorResponse {

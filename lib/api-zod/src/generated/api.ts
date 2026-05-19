@@ -82,6 +82,14 @@ export const GetCasosStatsResponse = zod.object({
       cantidad: zod.number(),
     }),
   ),
+  aciertosPorCategoria: zod.array(
+    zod.object({
+      categoria: zod.string(),
+      totalRespuestas: zod.number(),
+      totalAciertos: zod.number(),
+      porcentaje: zod.number(),
+    }),
+  ),
 });
 
 /**
