@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { sql, eq, desc } from "drizzle-orm";
+import { sql, eq, desc, and } from "drizzle-orm";
 import { db, casosTable, comentariosTable, votosCasosTable } from "@workspace/db";
 import {
   ListComentariosParams,
@@ -27,6 +27,7 @@ router.get("/casos/polemicos", async (_req, res): Promise<void> => {
     .from(casosTable)
     .leftJoin(comentariosTable, eq(comentariosTable.casoId, casosTable.id))
     .leftJoin(votosCasosTable, eq(votosCasosTable.casoId, casosTable.id))
+    .where(eq(casosTable.oculto, false))
     .groupBy(casosTable.id)
     .orderBy(desc(sql`count(distinct ${comentariosTable.id}) + count(distinct ${votosCasosTable.id})`))
     .limit(10);

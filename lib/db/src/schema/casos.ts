@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -11,6 +11,7 @@ export const casosTable = pgTable("casos", {
   explicacion: text("explicacion").notNull(),
   baseLegal: text("base_legal").notNull(),
   consecuencia: text("consecuencia").notNull(),
+  oculto: boolean("oculto").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -1,8 +1,26 @@
 import { useGetCasosStats } from "@workspace/api-client-react";
 import { Card } from "@/components/ui/card";
-import { BarChart3, Database, CheckCircle2, AlertTriangle, BookOpen } from "lucide-react";
+import { BarChart3, Database, PieChart as PieChartIcon, BookOpen } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Progress } from "@/components/ui/progress";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+
+const PIE_COLORS = [
+  "#C8102E",
+  "#D4AF37",
+  "#1a3a6b",
+  "#4CAF50",
+  "#FF9800",
+  "#9C27B0",
+  "#00BCD4",
+  "#FF5722",
+];
 
 export default function Stats() {
   const { data: stats, isLoading } = useGetCasosStats();
@@ -36,9 +54,49 @@ export default function Stats() {
     return "Depende";
   };
 
+  const pieData = stats.porCategoria.map((cat) => ({
+    name: cat.categoria,
+    value: cat.cantidad,
+  }));
+
+  const renderCustomLabel = ({
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+    percent,
+  }: {
+    cx: number;
+    cy: number;
+    midAngle: number;
+    innerRadius: number;
+    outerRadius: number;
+    percent: number;
+  }) => {
+    if (percent < 0.05) return null;
+    const RADIAN = Math.PI / 180;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    return (
+      <text
+        x={x}
+        y={y}
+        fill="white"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={13}
+        fontWeight="bold"
+      >
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    );
+  };
+
   return (
     <div className="flex-1 py-8 px-4 max-w-5xl w-full mx-auto space-y-8">
-      
+
       <div className="space-y-4">
         <h1 className="text-4xl font-display font-bold text-foreground flex items-center gap-3">
           <BarChart3 className="w-8 h-8 text-primary" />
@@ -73,24 +131,51 @@ export default function Stats() {
 
       <div className="mt-12 space-y-6">
         <h2 className="text-2xl font-display font-bold flex items-center gap-2">
-          <BookOpen className="w-6 h-6 text-secondary" />
+          <PieChartIcon className="w-6 h-6 text-secondary" />
           Distribución por Categorías
         </h2>
-        
+
         <Card className="p-6 md:p-8 border shadow-sm">
-          <div className="space-y-8">
-            {stats.porCategoria.map((cat) => {
-              const percentage = Math.round((cat.cantidad / stats.total) * 100);
-              return (
-                <div key={cat.categoria} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-foreground uppercase tracking-wide text-sm">{cat.categoria}</span>
-                    <span className="text-muted-foreground text-sm font-medium">{cat.cantidad} ({percentage}%)</span>
-                  </div>
-                  <Progress value={percentage} className="h-3 bg-muted" />
-                </div>
-              );
-            })}
+          <div className="w-full" style={{ height: 420 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="45%"
+                  outerRadius={150}
+                  dataKey="value"
+                  labelLine={false}
+                  label={renderCustomLabel}
+                >
+                  {pieData.map((_, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={PIE_COLORS[index % PIE_COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value: number, name: string) => [
+                    `${value} caso${value !== 1 ? "s" : ""}`,
+                    name,
+                  ]}
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid hsl(var(--border))",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                  }}
+                />
+                <Legend
+                  iconType="circle"
+                  iconSize={10}
+                  formatter={(value) => (
+                    <span style={{ fontSize: "13px", fontWeight: 600 }}>{value}</span>
+                  )}
+                />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
         </Card>
       </div>

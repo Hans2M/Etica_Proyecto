@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { sql, ilike, or, notInArray, isNotNull } from "drizzle-orm";
+import { sql, ilike, or, notInArray, isNotNull, eq, and } from "drizzle-orm";
 import { db, casosTable } from "@workspace/db";
 import {
   ListCasosQueryParams,
@@ -18,35 +18,42 @@ router.get("/casos", async (req, res): Promise<void> => {
   }
 
   const { categoria, buscar } = parsed.data;
+  const noOculto = eq(casosTable.oculto, false);
 
   let casos;
   if (categoria && buscar) {
     casos = await db
       .select()
       .from(casosTable)
-      .where(
-        sql`${ilike(casosTable.categoria, `%${categoria}%`)} AND (${ilike(casosTable.titulo, `%${buscar}%`)} OR ${ilike(casosTable.descripcion, `%${buscar}%`)})`,
-      )
+      .where(and(
+        noOculto,
+        ilike(casosTable.categoria, `%${categoria}%`),
+        or(
+          ilike(casosTable.titulo, `%${buscar}%`),
+          ilike(casosTable.descripcion, `%${buscar}%`),
+        ),
+      ))
       .orderBy(casosTable.id);
   } else if (categoria) {
     casos = await db
       .select()
       .from(casosTable)
-      .where(ilike(casosTable.categoria, `%${categoria}%`))
+      .where(and(noOculto, ilike(casosTable.categoria, `%${categoria}%`)))
       .orderBy(casosTable.id);
   } else if (buscar) {
     casos = await db
       .select()
       .from(casosTable)
-      .where(
+      .where(and(
+        noOculto,
         or(
           ilike(casosTable.titulo, `%${buscar}%`),
           ilike(casosTable.descripcion, `%${buscar}%`),
         ),
-      )
+      ))
       .orderBy(casosTable.id);
   } else {
-    casos = await db.select().from(casosTable).orderBy(casosTable.id);
+    casos = await db.select().from(casosTable).where(noOculto).orderBy(casosTable.id);
   }
 
   res.json(casos);
@@ -95,7 +102,7 @@ router.get("/casos/categorias", async (_req, res): Promise<void> => {
   const result = await db
     .selectDistinct({ categoria: casosTable.categoria })
     .from(casosTable)
-    .where(isNotNull(casosTable.categoria))
+    .where(and(isNotNull(casosTable.categoria), eq(casosTable.oculto, false)))
     .orderBy(casosTable.categoria);
 
   const categorias = result
@@ -106,9 +113,12 @@ router.get("/casos/categorias", async (_req, res): Promise<void> => {
 });
 
 router.get("/casos/stats", async (_req, res): Promise<void> => {
+  const noOculto = eq(casosTable.oculto, false);
+
   const totalResult = await db
     .select({ count: sql<number>`count(*)` })
-    .from(casosTable);
+    .from(casosTable)
+    .where(noOculto);
   const total = Number(totalResult[0].count);
 
   const porCategoriaResult = await db
@@ -117,6 +127,7 @@ router.get("/casos/stats", async (_req, res): Promise<void> => {
       cantidad: sql<number>`count(*)`,
     })
     .from(casosTable)
+    .where(noOculto)
     .groupBy(casosTable.categoria)
     .orderBy(casosTable.categoria);
 
@@ -126,6 +137,7 @@ router.get("/casos/stats", async (_req, res): Promise<void> => {
       cantidad: sql<number>`count(*)`,
     })
     .from(casosTable)
+    .where(noOculto)
     .groupBy(casosTable.respuestaCorrecta)
     .orderBy(casosTable.respuestaCorrecta);
 
