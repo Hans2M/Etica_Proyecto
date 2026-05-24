@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { GameProvider } from "@/hooks/use-game";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { Layout } from "@/components/layout";
+import { AsistenteIA } from "@/components/asistente-ia";
 
 import Home from "@/pages/home";
 import Game from "@/pages/game";
@@ -38,6 +39,7 @@ function App() {
               <Layout>
                 <Router />
               </Layout>
+              <AsistenteIA />
             </WouterRouter>
           </GameProvider>
           <Toaster />
