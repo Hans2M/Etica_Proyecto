@@ -34,6 +34,8 @@ export interface Caso {
 export interface Comentario {
   id: number;
   casoId: number;
+  /** @nullable */
+  parentId: number | null;
   autor: string;
   contenido: string;
   createdAt: string;
@@ -42,6 +44,8 @@ export interface Comentario {
 export interface CreateComentarioBody {
   autor: string;
   contenido: string;
+  /** @nullable */
+  parentId?: number | null;
 }
 
 export interface VotosCounts {

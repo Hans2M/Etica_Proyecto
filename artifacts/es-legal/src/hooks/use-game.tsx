@@ -1,10 +1,19 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
+export interface RespuestaDetalle {
+  casoId: number;
+  categoria: string | null;
+  correcto: boolean;
+  ts: number;
+}
+
 interface GameState {
   score: number;
   answeredIds: number[];
+  historial: RespuestaDetalle[];
   addScore: (points: number) => void;
   markAnswered: (id: number) => void;
+  addRespuesta: (casoId: number, categoria: string | null, correcto: boolean) => void;
   resetGame: () => void;
 }
 
@@ -21,6 +30,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [historial, setHistorial] = useState<RespuestaDetalle[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("es-legal-historial") ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+
   useEffect(() => {
     localStorage.setItem("es-legal-score", score.toString());
   }, [score]);
@@ -29,7 +46,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("es-legal-answered", JSON.stringify(answeredIds));
   }, [answeredIds]);
 
+  useEffect(() => {
+    localStorage.setItem("es-legal-historial", JSON.stringify(historial));
+  }, [historial]);
+
   const addScore = (points: number) => setScore((s) => s + points);
+
   const markAnswered = (id: number) => {
     setAnsweredIds((prev) => {
       if (prev.includes(id)) return prev;
@@ -37,13 +59,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const addRespuesta = (casoId: number, categoria: string | null, correcto: boolean) => {
+    setHistorial((prev) => [...prev, { casoId, categoria, correcto, ts: Date.now() }]);
+  };
+
   const resetGame = () => {
     setScore(0);
     setAnsweredIds([]);
+    setHistorial([]);
   };
 
   return (
-    <GameContext.Provider value={{ score, answeredIds, addScore, markAnswered, resetGame }}>
+    <GameContext.Provider value={{ score, answeredIds, historial, addScore, markAnswered, addRespuesta, resetGame }}>
       {children}
     </GameContext.Provider>
   );

@@ -9,4 +9,6 @@
 export interface CreateComentarioBody {
   autor: string;
   contenido: string;
+  /** @nullable */
+  parentId?: number | null;
 }

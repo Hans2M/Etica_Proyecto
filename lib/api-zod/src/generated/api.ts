@@ -138,6 +138,7 @@ export const ListComentariosParams = zod.object({
 export const ListComentariosResponseItem = zod.object({
   id: zod.number(),
   casoId: zod.number(),
+  parentId: zod.number().nullable(),
   autor: zod.string(),
   contenido: zod.string(),
   createdAt: zod.coerce.date(),
@@ -154,6 +155,7 @@ export const CreateComentarioParams = zod.object({
 export const CreateComentarioBody = zod.object({
   autor: zod.string(),
   contenido: zod.string(),
+  parentId: zod.number().nullish(),
 });
 
 /**

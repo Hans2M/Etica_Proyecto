@@ -363,6 +363,8 @@ components:
           type: integer
         casoId:
           type: integer
+        parentId:
+          type: ["integer", "null"]
         autor:
           type: string
         contenido:
@@ -373,6 +375,7 @@ components:
       required:
         - id
         - casoId
+        - parentId
         - autor
         - contenido
         - createdAt
@@ -384,6 +387,8 @@ components:
           type: string
         contenido:
           type: string
+        parentId:
+          type: ["integer", "null"]
       required:
         - autor
         - contenido

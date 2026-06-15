@@ -114,7 +114,7 @@ export default function Search() {
       buscar: debouncedSearch || undefined,
       categoria: categoria !== "all" ? categoria : undefined
     },
-    { query: { keepPreviousData: true } }
+    {}
   );
 
   return (

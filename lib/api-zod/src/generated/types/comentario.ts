@@ -9,6 +9,8 @@
 export interface Comentario {
   id: number;
   casoId: number;
+  /** @nullable */
+  parentId: number | null;
   autor: string;
   contenido: string;
   createdAt: Date;

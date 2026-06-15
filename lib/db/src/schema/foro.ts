@@ -6,6 +6,7 @@ import { casosTable } from "./casos";
 export const comentariosTable = pgTable("comentarios", {
   id: serial("id").primaryKey(),
   casoId: integer("caso_id").notNull().references(() => casosTable.id, { onDelete: "cascade" }),
+  parentId: integer("parent_id"),
   autor: text("autor").notNull(),
   contenido: text("contenido").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

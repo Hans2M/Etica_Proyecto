@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { sql, eq, desc, and } from "drizzle-orm";
+import { sql, eq, desc, and, isNull } from "drizzle-orm";
 import { db, casosTable, comentariosTable, votosCasosTable } from "@workspace/db";
 import {
   ListComentariosParams,
@@ -9,7 +9,6 @@ import {
   SubmitVotoParams,
   SubmitVotoBody,
 } from "@workspace/api-zod";
-
 const router: IRouter = Router();
 
 // GET /casos/polemicos
@@ -45,7 +44,7 @@ router.get("/casos/polemicos", async (_req, res): Promise<void> => {
   );
 });
 
-// GET /casos/:id/comentarios
+// GET /casos/:id/comentarios — returns flat list with parentId for client-side nesting
 router.get("/casos/:id/comentarios", async (req, res): Promise<void> => {
   const params = ListComentariosParams.safeParse(req.params);
   if (!params.success) {
@@ -67,7 +66,7 @@ router.get("/casos/:id/comentarios", async (req, res): Promise<void> => {
     .select()
     .from(comentariosTable)
     .where(eq(comentariosTable.casoId, params.data.id))
-    .orderBy(desc(comentariosTable.createdAt));
+    .orderBy(comentariosTable.createdAt);
 
   res.json(comentarios);
 });
@@ -101,10 +100,24 @@ router.post("/casos/:id/comentarios", async (req, res): Promise<void> => {
     return;
   }
 
+  const parentId = (body.data as { parentId?: number | null }).parentId ?? null;
+
+  if (parentId !== null) {
+    const [parent] = await db
+      .select({ id: comentariosTable.id })
+      .from(comentariosTable)
+      .where(and(eq(comentariosTable.id, parentId), eq(comentariosTable.casoId, params.data.id)));
+    if (!parent) {
+      res.status(404).json({ error: "Comentario padre no encontrado" });
+      return;
+    }
+  }
+
   const [comentario] = await db
     .insert(comentariosTable)
     .values({
       casoId: params.data.id,
+      parentId,
       autor: body.data.autor.trim(),
       contenido: body.data.contenido.trim(),
     })
