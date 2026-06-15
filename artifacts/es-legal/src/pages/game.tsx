@@ -6,7 +6,8 @@ import {
   useGetCasoAleatorio,
   useSubmitRespuesta,
   useGetCasosStats,
-  getGetCasosStatsQueryKey
+  getGetCasosStatsQueryKey,
+  getGetCasoAleatorioQueryKey,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -252,7 +253,7 @@ export default function Game() {
   const excludeIdsStr = answeredIds.join(",");
   const { data: caso, isLoading, isRefetching } = useGetCasoAleatorio(
     { excludeIds: excludeIdsStr },
-    { query: { queryKey: [], enabled: true, refetchOnWindowFocus: false } }
+    { query: { queryKey: getGetCasoAleatorioQueryKey({ excludeIds: excludeIdsStr }), enabled: true, refetchOnWindowFocus: false } }
   );
 
   useEffect(() => {

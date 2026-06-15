@@ -201,13 +201,14 @@ export function CasoForo({ casoId }: { casoId: number }) {
     setMiVoto(voted[casoId] ?? null);
   }, [casoId]);
 
-  const { data: votos, isLoading: isLoadingVotos } = useGetVotos(casoId, { query: { queryKey: [], enabled: !!casoId } });
-  const { data: comentarios, isLoading: isLoadingComentarios } = useListComentarios(casoId, { query: { queryKey: [], enabled: !!casoId } });
+  const { data: votos, isLoading: isLoadingVotos } = useGetVotos(casoId, { query: { queryKey: getGetVotosQueryKey(casoId), enabled: !!casoId } });
+  const { data: comentarios, isLoading: isLoadingComentarios } = useListComentarios(casoId, { query: { queryKey: getListComentariosQueryKey(casoId), enabled: !!casoId } });
 
   const lastSeen = getLastSeen(casoId);
-  const nuevosComentarios = comentarios
-    ? comentarios.filter((c) => new Date(c.createdAt).getTime() > lastSeen).length
-    : 0;
+  const comentariosArr = Array.isArray(comentarios) ? comentarios : [];
+  const nuevosComentarios = comentariosArr.filter(
+    (c) => new Date(c.createdAt).getTime() > lastSeen
+  ).length;
 
   const handleTabChange = (val: string) => {
     setActiveTab(val);
@@ -263,9 +264,9 @@ export function CasoForo({ casoId }: { casoId: number }) {
     );
   };
 
-  const tree = comentarios ? buildTree([...comentarios]) : [];
+  const tree = buildTree([...comentariosArr]);
   const topLevel = tree.filter((c) => c.parentId == null);
-  const totalReplies = comentarios ? comentarios.filter((c) => c.parentId != null).length : 0;
+  const totalReplies = comentariosArr.filter((c) => c.parentId != null).length;
 
   return (
     <Card className="p-4 md:p-6 shadow-sm border-border bg-card">
