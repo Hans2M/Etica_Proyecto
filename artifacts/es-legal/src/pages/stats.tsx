@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { useGetCasosStats } from "@workspace/api-client-react";
 import { useGame } from "@/hooks/use-game";
 import { Card } from "@/components/ui/card";
@@ -33,6 +34,14 @@ export default function Stats() {
   const { data: stats, isLoading } = useGetCasosStats();
   const { score, answeredIds, historial, resetGame } = useGame();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [location] = useLocation();
+  const defaultTab = new URLSearchParams(location.split("?")[1] ?? "").get("tab") ?? "global";
+  const [activeTab, setActiveTab] = useState(defaultTab);
+
+  useEffect(() => {
+    const tab = new URLSearchParams(location.split("?")[1] ?? "").get("tab");
+    if (tab) setActiveTab(tab);
+  }, [location]);
 
   if (isLoading || !stats) {
     return (
@@ -170,7 +179,7 @@ Colegio de Ingenieros del Perú
         </h1>
       </div>
 
-      <Tabs defaultValue="global" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 h-12 mb-6">
           <TabsTrigger value="global" className="gap-2 font-bold">
             <BarChart3 className="w-4 h-4" /> Global

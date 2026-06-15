@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGame } from "@/hooks/use-game";
 import {
@@ -217,6 +218,7 @@ function BotonesCompartir({ caso, feedback }: { caso: Caso; feedback: RespuestaF
 }
 
 export default function Game() {
+  const [, navigate] = useLocation();
   const { score, answeredIds, addScore, markAnswered, addRespuesta } = useGame();
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState<RespuestaFeedback | null>(null);
@@ -325,7 +327,7 @@ export default function Game() {
             <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-1">Tu puntaje final</p>
             <p className="text-4xl font-display font-black text-primary">{score} pts</p>
           </div>
-          <Button onClick={() => {}} className="w-full" variant="outline">
+          <Button onClick={() => navigate("/estadisticas?tab=progreso")} className="w-full">
             Ver Mi Progreso
           </Button>
         </Card>
