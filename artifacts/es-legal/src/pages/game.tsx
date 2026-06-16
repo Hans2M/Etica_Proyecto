@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/hooks/use-auth";
 import { useGame } from "@/hooks/use-game";
 import {
   useGetCasoAleatorio,
@@ -220,6 +221,7 @@ function BotonesCompartir({ caso, feedback }: { caso: Caso; feedback: RespuestaF
 
 export default function Game() {
   const [, navigate] = useLocation();
+  const { user, isLoading: authLoading } = useAuth();
   const { score, answeredIds, addScore, markAnswered, addRespuesta } = useGame();
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState<RespuestaFeedback | null>(null);
@@ -303,6 +305,40 @@ export default function Game() {
       }
     });
   }, [displayedCaso, isSubmitting, feedback, submitMutation, addScore, markAnswered, addRespuesta, queryClient]);
+
+  // Auth guard — after ALL hooks to respect React rules of hooks
+  if (!authLoading && !user) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-8">
+        <div className="max-w-md w-full text-center space-y-6 animate-in zoom-in-95 duration-300">
+          <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-10 h-10 text-primary" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-3xl font-display font-bold">Necesitas una cuenta para jugar</h2>
+            <p className="text-muted-foreground text-lg">
+              Regístrate gratis para acceder a los casos y guardar tu progreso.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="/registro" className="flex-1">
+              <button className="w-full h-12 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/90 transition-colors">
+                Crear cuenta gratis
+              </button>
+            </Link>
+            <Link href="/login" className="flex-1">
+              <button className="w-full h-12 border-2 border-border font-bold rounded-lg hover:bg-muted transition-colors">
+                Iniciar sesión
+              </button>
+            </Link>
+          </div>
+          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground underline block">
+            Volver al inicio
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const handleNext = () => {
     setFeedback(null);

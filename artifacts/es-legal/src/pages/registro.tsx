@@ -37,7 +37,7 @@ export default function Registro() {
     setLoading(true);
     try {
       await register(username.trim(), email.trim(), password);
-      navigate("/");
+      navigate("/jugar");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al registrarse");
     } finally {
