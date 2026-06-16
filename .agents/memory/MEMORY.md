@@ -1,0 +1,2 @@
+- [Session type augmentation](session-type-augmentation.md) — `.d.ts` module augmentations must NOT be runtime-imported; esbuild will fail to resolve them.
+- [connect-pg-simple type cast](connect-pg-simple-types.md) — requires `as any` cast; @types/connect-pg-simple incompatible with express-session default export type.

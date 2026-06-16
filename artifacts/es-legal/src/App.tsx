@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GameProvider } from "@/hooks/use-game";
 import { ThemeProvider } from "@/hooks/use-theme";
+import { AuthProvider } from "@/hooks/use-auth";
 import { Layout } from "@/components/layout";
 import { AsistenteIA } from "@/components/asistente-ia";
 
@@ -12,6 +13,10 @@ import Game from "@/pages/game";
 import Search from "@/pages/search";
 import Stats from "@/pages/stats";
 import Foro from "@/pages/foro";
+import Login from "@/pages/login";
+import Registro from "@/pages/registro";
+import Proponer from "@/pages/proponer";
+import Comunidad from "@/pages/comunidad";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -24,6 +29,10 @@ function Router() {
       <Route path="/buscar" component={Search} />
       <Route path="/estadisticas" component={Stats} />
       <Route path="/foro" component={Foro} />
+      <Route path="/login" component={Login} />
+      <Route path="/registro" component={Registro} />
+      <Route path="/proponer" component={Proponer} />
+      <Route path="/comunidad" component={Comunidad} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -34,14 +43,16 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="system" storageKey="es-legal-theme">
         <TooltipProvider>
-          <GameProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Layout>
-                <Router />
-              </Layout>
-              <AsistenteIA />
-            </WouterRouter>
-          </GameProvider>
+          <AuthProvider>
+            <GameProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Layout>
+                  <Router />
+                </Layout>
+                <AsistenteIA />
+              </WouterRouter>
+            </GameProvider>
+          </AuthProvider>
           <Toaster />
         </TooltipProvider>
       </ThemeProvider>
