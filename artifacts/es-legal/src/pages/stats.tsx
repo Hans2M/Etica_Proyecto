@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useGetCasosStats } from "@workspace/api-client-react";
 import { useGame } from "@/hooks/use-game";
+import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   BarChart3, Database, Target, User, Trophy, TrendingUp,
-  Share2, FileText, RotateCcw, CheckCircle2, XCircle
+  Share2, FileText, RotateCcw, CheckCircle2, XCircle, Lock
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -33,6 +34,7 @@ const CAT_COLORS: Record<string, string> = {
 export default function Stats() {
   const { data: stats, isLoading } = useGetCasosStats();
   const { score, answeredIds, historial, resetGame } = useGame();
+  const { user } = useAuth();
   const [confirmReset, setConfirmReset] = useState(false);
   const [location] = useLocation();
   const defaultTab = new URLSearchParams(location.split("?")[1] ?? "").get("tab") ?? "global";
@@ -179,13 +181,14 @@ Colegio de Ingenieros del Perú
         </h1>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={user ? activeTab : "global"} onValueChange={user ? setActiveTab : undefined} className="w-full">
         <TabsList className="grid w-full grid-cols-2 h-12 mb-6">
           <TabsTrigger value="global" className="gap-2 font-bold">
             <BarChart3 className="w-4 h-4" /> Global
           </TabsTrigger>
-          <TabsTrigger value="progreso" className="gap-2 font-bold">
-            <User className="w-4 h-4" /> Mi Progreso
+          <TabsTrigger value="progreso" className="gap-2 font-bold" disabled={!user}>
+            {user ? <User className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+            Mi Progreso
           </TabsTrigger>
         </TabsList>
 
@@ -254,6 +257,28 @@ Colegio de Ingenieros del Perú
               )}
             </Card>
           </div>
+          {/* CTA para no autenticados */}
+          {!user && (
+            <Card className="p-6 border-2 border-primary/20 bg-primary/5 flex flex-col md:flex-row items-center gap-5 shadow-sm">
+              <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0">
+                <Lock className="w-7 h-7 text-primary" />
+              </div>
+              <div className="flex-1 text-center md:text-left space-y-1">
+                <p className="font-display font-bold text-lg">Registrate para ver tu progreso personal</p>
+                <p className="text-muted-foreground text-sm">
+                  Crea una cuenta gratuita para rastrear tus aciertos, precisión por categoría, puntaje acumulado y más.
+                </p>
+              </div>
+              <div className="flex gap-3 shrink-0">
+                <Button asChild size="sm" className="font-bold">
+                  <Link href="/registro">Crear cuenta</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="font-bold">
+                  <Link href="/login">Iniciar sesión</Link>
+                </Button>
+              </div>
+            </Card>
+          )}
         </TabsContent>
 
         {/* === TAB MI PROGRESO === */}
