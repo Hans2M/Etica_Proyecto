@@ -1,0 +1,45 @@
+Caso 1: Obsolescencia programada y residuos electrónicos
+Elemento	Descripción
+Título	¿Obsolescencia programada o innovación?
+Categoría	Residuos electrónicos / Sostenibilidad
+Artículo CIP relacionado	Artículo 5 – Deber de actuar con responsabilidad social
+Situación	Una empresa de tecnología lanza un nuevo modelo de computadoras cada 6 meses, haciendo que los modelos anteriores queden "obsoletos" aunque sigan funcionando. Esto genera toneladas de residuos electrónicos. El ingeniero encargado del área de TI sabe que podrían seguir usando las computadoras viejas, pero la gerencia exige renovar todo para "mantener la competitividad".
+Pregunta	¿Es ético que el ingeniero acepte la obsolescencia programada sabiendo el daño ambiental que genera?
+Respuesta correcta	No, porque va contra el deber de responsabilidad social y ambiental.
+Explicación	El ingeniero debe proponer alternativas sostenibles como la reutilización, donación o reciclaje adecuado de equipos, y exigir políticas más responsables a la gerencia.
+💻 Caso 2: Consumo energético de los centros de datos
+Elemento	Descripción
+Título	Consumo energético vs. eficiencia
+Categoría	Consumo energético / Green IT
+Artículo CIP relacionado	Artículo 8 – Deber de actuar con eficiencia y calidad
+Situación	Una empresa decide mudar todos sus sistemas a la nube. El ingeniero encargado debe elegir entre dos proveedores: uno más barato pero con centros de datos que usan energía no renovable, y otro más caro pero con centros de datos verdes (energía solar y eólica). La gerencia presiona por la opción más barata.
+Pregunta	¿Qué debería hacer el ingeniero?
+Respuesta correcta	Elegir el proveedor con energía renovable, explicando los beneficios ambientales y de reputación.
+Explicación	El ingeniero tiene la responsabilidad de elegir soluciones sostenibles, educar a la gerencia y demostrar que el ahorro a largo plazo y el impacto ambiental positivo justifican la inversión.
+♻️ Caso 3: Disposición inadecuada de residuos electrónicos
+Elemento	Descripción
+Título	¿Dónde van los residuos electrónicos?
+Categoría	Residuos electrónicos / Responsabilidad social
+Artículo CIP relacionado	Artículo 12 – Deber de proteger el medio ambiente
+Situación	Un ingeniero es contratado para actualizar los equipos de una municipalidad. Al retirar las computadoras viejas, descubre que la empresa contratada para el reciclaje las está enviando a un relleno sanitario en lugar de reciclarlas correctamente. La municipalidad no pregunta qué pasa con los residuos.
+Pregunta	¿Qué debe hacer el ingeniero?
+Respuesta correcta	Denunciar la situación y garantizar que los residuos sean gestionados por empresas autorizadas.
+Explicación	El ingeniero debe velar por el cumplimiento de las normas ambientales y la correcta disposición de residuos electrónicos, incluso si eso implica incomodar a la municipalidad o a la empresa contratada.
+🌐 Caso 4: Huella de carbono digital en el desarrollo de software
+Elemento	Descripción
+Título	El costo ambiental del código ineficiente
+Categoría	Huella de carbono digital / Green Coding
+Artículo CIP relacionado	Artículo 6 – Deber de actuar con calidad profesional
+Situación	Un equipo de desarrollo lanza una aplicación con código ineficiente que consume muchos recursos del servidor. Para resolverlo, deciden comprar más servidores en lugar de optimizar el código. El ingeniero líder sabe que optimizar el código reduciría el consumo energético en un 40%, pero la gerencia prefiere la solución rápida.
+Pregunta	¿Es ético priorizar la solución rápida (más servidores) sobre la optimización del código?
+Respuesta correcta	No, porque aumenta innecesariamente el consumo energético y la huella de carbono.
+Explicación	El ingeniero debe insistir en la optimización del código como parte de su deber de calidad profesional y responsabilidad ambiental, demostrando que a largo plazo es más eficiente y sostenible.
+📦 Caso 5: Digitalización responsable y brecha digital
+Elemento	Descripción
+Título	Digitalización sin dejar a nadie atrás
+Categoría	Dimensión social / Inclusión digital
+Artículo CIP relacionado	Artículo 3 – Deber de actuar con equidad y justicia
+Situación	Una empresa decide digitalizar todos sus procesos, eliminando el papel. El ingeniero encargado sabe que muchos trabajadores adultos mayores no saben usar las herramientas digitales y podrían perder sus empleos. La gerencia solo se enfoca en la eficiencia.
+Pregunta	¿Qué debe hacer el ingeniero?
+Respuesta correcta	Proponer un plan de capacitación progresiva y acompañamiento para los trabajadores.
+Explicación	La digitalización debe ser responsable e inclusiva. El ingeniero debe equilibrar la eficiencia tecnológica con el bienestar social, garantizando que nadie quede excluido.
